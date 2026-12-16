@@ -256,24 +256,16 @@ func deleteNode(w http.ResponseWriter, r *http.Request) {
 		d := filter(*cfg.Draft)
 		next.Draft = &d
 	}
-	b, e := json.MarshalIndent(next, "", "  ")
-	if e == nil {
-		e = os.WriteFile("server.json.tmp", b, 0600)
-	}
-	if e == nil {
-		e = os.Rename("server.json.tmp", "server.json")
-	}
-	if e != nil {
-		http.Error(w, "save failed", 500)
-		return
-	}
-	cfg = next
 	tx, e := db.BeginTx(r.Context(), nil)
 	if e != nil {
 		w.WriteHeader(500)
 		return
 	}
 	defer tx.Rollback()
+	if e = persistConfiguration(r.Context(), tx, next); e != nil {
+		http.Error(w, "save failed", 500)
+		return
+	}
 	if _, e = tx.Exec("insert into node_presence(node,deleted) values($1,true) on conflict(node) do update set deleted=true", v.Node); e == nil {
 		_, e = tx.Exec("delete from registered_agents where node=$1", v.Node)
 	}
@@ -287,6 +279,7 @@ func deleteNode(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(500)
 		return
 	}
+	cfg = next
 	w.WriteHeader(204)
 }
 

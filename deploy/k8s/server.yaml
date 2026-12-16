@@ -26,18 +26,6 @@ spec:
       labels:
         app: probepilot
     spec:
-      initContainers:
-        - name: config-init
-          image: busybox:1.37
-          command:
-            - sh
-            - -c
-            - 'test -e /config/server.json || printf ''{"Agents":{},"Tasks":[],"Targets":[]}'' > /config/server.json; chown -R 65534:65534 /config; chmod 700 /config; chmod 600 /config/server.json'
-          securityContext:
-            runAsUser: 0
-          volumeMounts:
-            - name: config
-              mountPath: /config
       containers:
         - name: server
           image: registry.example.com/ops/probepilot:VERSION

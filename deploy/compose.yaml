@@ -14,16 +14,6 @@ services:
       timeout: 3s
       retries: 20
 
-  init:
-    image: busybox:1.37
-    user: "0"
-    volumes:
-      - config:/config
-    command:
-      - sh
-      - -c
-      - 'test -e /config/server.json || printf ''{"Agents":{},"Tasks":[],"Targets":[]}'' > /config/server.json; chown -R 65534:65534 /config; chmod 700 /config; chmod 600 /config/server.json'
-
   server:
     build:
       context: ..
@@ -43,13 +33,12 @@ services:
     ports:
       - "${PROBEPILOT_BIND_IP:-0.0.0.0}:8090:8090"
     volumes:
+      # 保留旧卷供首次导入；业务配置现已存 PG
       - config:/config
       - ./releases:/usr/local/bin/releases:ro
     depends_on:
       postgres:
         condition: service_healthy
-      init:
-        condition: service_completed_successfully
 
 volumes:
   database:

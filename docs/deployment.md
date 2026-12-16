@@ -40,7 +40,7 @@ docker compose ps
 docker compose logs --tail=100 server
 ~~~
 
-Compose 等待 PG 健康和配置初始化完成后启动中心。config 卷保存 server.json，database 卷保存 PG。8090 默认绑定宿主机所有网卡，PG 不映射宿主端口。
+Compose 等待 PG 健康后启动中心。database 卷保存所有服务端业务数据；config 卷仅保留用于旧版 server.json 自动迁移。8090 默认绑定宿主机所有网卡，PG 不映射宿主端口。
 
 访问 http://服务器IP:8090。首次账号 admin，初始密码取 ADMIN_PASSWORD，后续以数据库账号为准。防火墙或安全组需允许所需客户端访问 TCP 8090。
 
@@ -55,10 +55,8 @@ PROBEPILOT_BIND_IP 默认 0.0.0.0，可按需改为特定内网 IP。该配置�
 ~~~bash
 docker build -t probepilot:local .
 mkdir -p runtime
-printf '{"Agents":{},"Tasks":[],"Targets":[]}' > runtime/server.json
 sudo chown -R 65534:65534 runtime
 sudo chmod 700 runtime
-sudo chmod 600 runtime/server.json
 cp deploy/server.env.example runtime/server.env
 # 编辑 runtime/server.env，填写 PG 地址、密码和管理员初始密码
 chmod 600 runtime/server.env
@@ -75,9 +73,8 @@ docker run -d --name probepilot --restart unless-stopped   --env-file runtime/se
 mkdir -p run/server
 cp deploy/releases/probepilot-linux-amd64 run/server/probepilot
 chmod +x run/server/probepilot
-printf '{"Agents":{},"Tasks":[],"Targets":[]}' > run/server/server.json
 cp deploy/server.env.example run/server/server.env
-chmod 600 run/server/server.env run/server/server.json
+chmod 600 run/server/server.env
 # 编辑 run/server/server.env，修改连接参数，并将 LISTEN 设为 0.0.0.0:8090
 cd run/server
 set -a
@@ -86,7 +83,7 @@ set +a
 ./probepilot
 ~~~
 
-需安装受信任 CA，ICMP Agent 还需系统 ping。Server 默认 LISTEN 为 0.0.0.0:8090，必须从 server.json 所在目录启动。程序目录同级 releases 放置发布包，才能使用面板下载 / 升级。
+需安装受信任 CA，ICMP Agent 还需系统 ping。Server 默认 LISTEN 为 0.0.0.0:8090，全新部署无需 server.json；旧版升级从原工作目录启动以自动导入。程序目录同级 releases 放置发布包，才能使用面板下载 / 升级。
 
 ## Windows 二进制中心
 
@@ -95,7 +92,6 @@ PowerShell 7，先运行发布包构建脚本。以下在新的 run/windows 目�
 ~~~powershell
 New-Item -ItemType Directory run/windows -Force
 Copy-Item deploy/releases/probepilot-windows-amd64.exe run/windows/probepilot.exe
-'{"Agents":{},"Tasks":[],"Targets":[]}' | Set-Content run/windows/server.json -Encoding utf8NoBOM
 $env:DATABASE_URL='host=127.0.0.1 port=5432 dbname=probepilot user=probepilot sslmode=disable'
 $env:PGPASSWORD='CHANGE_ME_DATABASE_PASSWORD'
 $env:ADMIN_PASSWORD='CHANGE_ME_ADMIN_PASSWORD'
@@ -108,7 +104,7 @@ PG 需单独部署；远程数据库建议启用证书验证。不要上传运�
 
 ## systemd 中心
 
-将二进制放到 /opt/probepilot/probepilot，创建 /var/lib/probepilot/server.json 和 /etc/probepilot/server.env。按 deploy/server.env.example 配置连接。
+将二进制放到 /opt/probepilot/probepilot，创建 /etc/probepilot/server.env（旧 server.json 保留在 /var/lib/probepilot 供首次导入）。按 deploy/server.env.example 配置连接。
 
 ~~~bash
 sudo useradd --system --home /var/lib/probepilot --shell /usr/sbin/nologin probepilot
@@ -116,9 +112,6 @@ sudo install -d -o probepilot -g probepilot /var/lib/probepilot
 sudo install -d -m 700 /etc/probepilot
 sudo install -d /opt/probepilot
 sudo install -m 755 deploy/releases/probepilot-linux-amd64 /opt/probepilot/probepilot
-sudo sh -c 'test -e /var/lib/probepilot/server.json || printf "{"Agents":{},"Tasks":[],"Targets":[]}" > /var/lib/probepilot/server.json'
-sudo chown probepilot:probepilot /var/lib/probepilot/server.json
-sudo chmod 600 /var/lib/probepilot/server.json
 sudo install -m 600 deploy/server.env.example /etc/probepilot/server.env
 # 编辑 /etc/probepilot/server.env，填入真实值，LISTEN 默认使用 0.0.0.0:8090
 sudo cp deploy/systemd/probepilot-server.service /etc/systemd/system/

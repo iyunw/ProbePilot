@@ -73,36 +73,14 @@ func main() {
 		agent()
 		return
 	}
-	read("server.json", &cfg)
-	if cfg.Targets == nil {
-		seen := map[string]bool{}
-		for _, t := range cfg.Tasks {
-			if !seen[t.Name] {
-				cfg.Targets = append(cfg.Targets, Task{Name: t.Name, Kind: t.Kind, Address: t.Address, Mode: t.Mode, Expected: t.Expected, HTTP: t.HTTP})
-				seen[t.Name] = true
-			}
-		}
-	}
-	seen := map[[2]string]bool{}
-	for _, t := range taskSnapshot() {
-		k := [2]string{t.Node, t.Name}
-		if (t.Mode != "" && t.Mode != "readonly" && t.Mode != "readwrite") || seen[k] || t.Name == "" || t.Timeout < 1 || t.Every <= t.Timeout || t.Every > 86400 || t.Kind != "ping" && t.Kind != "tcp" && t.Kind != "http" && t.Kind != "pg" && t.Kind != "redis" && t.Kind != "mysql" && t.Kind != "clickhouse" && t.Kind != "mongodb" {
-			log.Fatal("invalid task ", t.Name)
-		}
-		seen[k] = true
-	}
-	for _, v := range cfg.Agents {
-		if len(v) < 24 {
-			log.Fatal("agent token too short")
-		}
-	}
 	admin := required("ADMIN_PASSWORD")
 	var e error
 	db, e = sql.Open("pgx", required("DATABASE_URL"))
 	check(e)
 	db.SetMaxOpenConns(12)
-	_, e = db.Exec(schema + enrollmentSchema + alertsSchema + usersSchema + upgradeSchema + serverAddressSchema + sessionSchema + reliabilitySchema)
+	_, e = db.Exec(schema + enrollmentSchema + alertsSchema + usersSchema + upgradeSchema + serverAddressSchema + sessionSchema + reliabilitySchema + configurationSchema)
 	check(e)
+	check(loadConfiguration("server.json"))
 	check(bootstrapAdmin(admin))
 	go func() {
 		for {
@@ -415,13 +393,7 @@ func updateTasks(w http.ResponseWriter, r *http.Request) {
 		ts = active
 	}
 
-	b, e := json.MarshalIndent(Config{Agents: cfg.Agents, Tasks: ts, Targets: cfg.Targets, Draft: &fullDraft}, "", "  ")
-	if e == nil {
-		e = os.WriteFile("server.json.tmp", b, 0600)
-	}
-	if e == nil {
-		e = os.Rename("server.json.tmp", "server.json")
-	}
+	e := persistConfiguration(r.Context(), db, Config{Agents: cfg.Agents, Tasks: ts, Targets: cfg.Targets, Draft: &fullDraft})
 	if e != nil {
 		http.Error(w, "save failed", 500)
 		return
@@ -471,13 +443,7 @@ func updateTargets(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	b, e := json.MarshalIndent(Config{Agents: cfg.Agents, Tasks: next, Targets: targets, Draft: cfg.Draft}, "", "  ")
-	if e == nil {
-		e = os.WriteFile("server.json.tmp", b, 0600)
-	}
-	if e == nil {
-		e = os.Rename("server.json.tmp", "server.json")
-	}
+	e := persistConfiguration(r.Context(), db, Config{Agents: cfg.Agents, Tasks: next, Targets: targets, Draft: cfg.Draft})
 	if e != nil {
 		http.Error(w, "save failed", 500)
 		return
@@ -532,13 +498,7 @@ func saveDraft(w http.ResponseWriter, r *http.Request) {
 	}
 	next := cfg
 	next.Draft = &ts
-	b, e := json.MarshalIndent(next, "", "  ")
-	if e == nil {
-		e = os.WriteFile("server.json.tmp", b, 0600)
-	}
-	if e == nil {
-		e = os.Rename("server.json.tmp", "server.json")
-	}
+	e := persistConfiguration(r.Context(), db, next)
 	if e != nil {
 		http.Error(w, "save failed", 500)
 		return

@@ -2,27 +2,30 @@
 
 ## 备份恢复
 
-必须同时备份 PG 和 server.json。建议维护窗口停止中心写入，PG 保持运行。以下从 deploy 目录执行。
+新版完成首次迁移后，一份完整 PG 备份即可包含所有服务端业务配置与历史数据，包括目标、任务、草稿和节点。以下从 deploy 目录执行，建议维护窗口暂停中心写入。
 
 ~~~bash
 docker compose stop server
-docker compose exec -T postgres pg_dump -U probepilot -d probepilot -Fc > probepilot.dump
-docker compose run --rm --no-deps --entrypoint cat server /config/server.json > server.json.backup
+docker compose exec -T postgres pg_dump -U probepilot -d probepilot -Fc > probepilot-backup.dump
+# 确认退出码为 0，备份文件非空后重启
 docker compose start server
 ~~~
 
-备份含连接串和节点令牌，请加密保管并自行设保留期。还需保护 .env 和实际 Agent 身份文件。不要上传到 Git。
+备份含数据库凭证、通知密钥和节点令牌，请加密保管。另行保存 .env、TLS/VPN 配置及各 Agent 身份文件；这些是连接环境，不属于 PG 业务数据。不要上传到 Git。定期在独立环境试恢复，单凭文件非空不能证明备份完整。
 
-恢复到新部署的空库，先启动 postgres 和 init。确认没有重要数据后再操作新库。
+恢复前停止中心。下面会覆盖目的数据库同名对象，只在空库或已确认可覆盖的目的库执行；不要在仍提供服务的线上库直接试验。
 
 ~~~bash
-docker compose up -d postgres init
-docker compose exec -T postgres pg_restore -U probepilot -d probepilot --no-owner < probepilot.dump
-docker compose run --rm --no-deps -T --entrypoint sh server -c 'cat > /config/server.json' < server.json.backup
+docker compose stop server
+docker compose up -d postgres
+docker compose exec -T postgres pg_restore -U probepilot -d probepilot --clean --if-exists --no-owner --no-acl --single-transaction --exit-on-error < probepilot-backup.dump
+# 仅在恢复命令成功后启动
 docker compose up -d server
 ~~~
 
-发布包是可重建产物，重新放入 deploy/releases 即可。恢复后用实际节点验证，不应只检查页面可打开。
+恢复后核对目标、已下发任务、草稿、节点、告警渠道和历史样本，并验证实际节点联系。发布包重新放入 deploy/releases 即可。
+
+**旧版迁移注意：**首次升级仍需保留原 config 卷或工作目录 server.json，程序自动导入到 PG。确认导入成功后再做新备份。迁移前的旧 dump 不包含文件中的目标与任务；若旧文件及其备份均已删除，仅恢复该 dump 无法找回任务。已导入的数据库不会被残留旧文件覆盖。
 
 ## 更新已有部署
 
@@ -38,7 +41,6 @@ stamp=$(date +%Y%m%d-%H%M%S)
 # PG 保持运行，暂时停止中心，保证配置与数据库备份一致
 docker compose stop server
 docker compose exec -T postgres pg_dump -U probepilot -d probepilot -Fc > "backups/database-$stamp.dump"
-docker compose run --rm --no-deps --entrypoint cat server /config/server.json > "backups/server-$stamp.json"
 docker compose start server
 
 cd ..
@@ -50,7 +52,7 @@ docker compose ps
 docker compose logs --tail=100 server
 ~~~
 
-确认两个备份文件存在且命令成功后再更新。如 git pull 提示本地改动，先保留自己的修改再处理，不使用强制重置。浏览器更新后 Ctrl+F5 强制刷新。
+确认数据库备份存在且命令成功后再更新。首次从文件存储版本升级，还应单独备份原 server.json / config 卷；完成迁移后重新备份 PG。如 git pull 提示本地改动，先保留自己的修改再处理，不使用强制重置。浏览器更新后 Ctrl+F5 强制刷新。
 
 普通界面更新只需重建 Server，不必更新 Agent。需要新版探测或可靠性能力时，先在源码根目录运行 sh scripts/build-release.sh（需 Go），重建 deploy/releases，随后在面板来源管理中升级直接运行的 Agent。容器 Agent 更新镜像并重建，身份卷保留。
 
@@ -58,7 +60,7 @@ docker compose logs --tail=100 server
 
 ### 二进制或 systemd
 
-1. 备份 PostgreSQL、server.json、环境文件，保存旧二进制。
+1. 备份 PostgreSQL、环境文件（首次升级另保留旧 server.json），保存旧二进制。
 2. 拉取代码，在仓库根目录 go build -buildvcs=false -o probepilot .。
 3. 停止 Server。systemd 使用 sudo systemctl stop probepilot-server，手动进程使用原启动方式停止。
 4. 用新二进制替换原程序，保留工作目录、环境变量及 releases。
@@ -69,7 +71,7 @@ Windows 替换可执行文件前必须先停止占用它的进程，不覆盖配
 
 ### Kubernetes
 
-先完成数据库与配置 PVC 备份，构建并推送新的不可变镜像标签，修改 Deployment 镜像后执行 kubectl apply -f deploy/k8s/server.yaml，检查 kubectl -n probepilot rollout status deployment/probepilot 及 Pod 日志。保持单副本和 Recreate 策略，保留 Secret 与 PVC。实机验证状态见验收文档。
+先完成数据库备份（首次迁移另保留旧配置 PVC），构建并推送新的不可变镜像标签，修改 Deployment 镜像后执行 kubectl apply -f deploy/k8s/server.yaml，检查 kubectl -n probepilot rollout status deployment/probepilot 及 Pod 日志。保持单副本和 Recreate 策略，保留 Secret 与 PVC。实机验证状态见验收文档。
 
 ### 回退说明
 

@@ -1,8 +1,10 @@
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 )
@@ -10,7 +12,20 @@ import (
 func TestSingleNodePublish(t *testing.T) {
 	old, oldDB := cfg, db
 	defer func() { cfg = old; db = oldDB }()
-	db = nil
+	a := os.Getenv("TEST_DB")
+	if a == "" {
+		t.Skip("TEST_DB required for persistence")
+	}
+	var e error
+	db, e = sql.Open("pgx", a)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(1)
+	if _, e = db.Exec("create temp table application_config(id int primary key,payload jsonb,updated_at timestamptz default now())"); e != nil {
+		t.Fatal(e)
+	}
 	t.Chdir(t.TempDir())
 	cfg = Config{Agents: map[string]string{"a": "token", "b": "token"}, Targets: []Task{{Name: "target", Kind: "tcp", Address: "127.0.0.1:80"}}, Tasks: []Task{{Node: "a", Name: "target", Every: 10}, {Node: "b", Name: "target", Every: 20}}}
 	ts := []Task{{Node: "a", Name: "target", Every: 30, Timeout: 2}, {Node: "b", Name: "target", Every: 40, Timeout: 2}}

@@ -64,7 +64,7 @@ docker compose up -d --build
 
 Windows 构建、纯二进制、Docker、systemd、Kubernetes 及六种 Agent 安装方式见 [完整部署指南](docs/deployment.md)。当前不提供预先发布的官方镜像或虚构的二进制下载链接。
 
-已部署用户请参考 [更新步骤](docs/operations.md#更新已有部署)，更新前先备份数据库与配置。
+已部署用户请参考 [更新步骤](docs/operations.md#更新已有部署)，更新前先备份数据库（从旧版升级还需保留原 server.json）。
 
 ## 怎么工作
 
@@ -79,7 +79,7 @@ flowchart LR
     Server --> Notify[通知渠道]
 ~~~
 
-Server 和 Agent 共用一个 Go 程序，前端内嵌，运行时无需 Node.js。中心使用 PostgreSQL 和 server.json 持久保存状态与配置。
+Server 和 Agent 共用一个 Go 程序，前端内嵌，运行时无需 Node.js。中心将所有业务配置、任务、草稿与历史数据持久保存到 PostgreSQL，一份 PG 备份即可恢复服务端业务状态；旧 server.json 首次升级自动导入。环境变量与 Agent 身份文件另行保管。
 
 ## 文档
 
