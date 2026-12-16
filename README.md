@@ -56,13 +56,9 @@ cd deploy
 docker compose up -d --build
 ~~~
 
-默认只监听宿主机 127.0.0.1:8090。远程管理可建立 SSH 隧道。
+默认监听所有网卡的 8090 端口。部署完成后访问 http://服务器IP:8090，使用 admin 和部署时配置的 ADMIN_PASSWORD 登录。防火墙或安全组需允许客户端访问 TCP 8090。
 
-~~~bash
-ssh -N -L 18090:127.0.0.1:8090 user@server
-~~~
-
-访问 http://127.0.0.1:18090，使用 admin 和部署时配置的 ADMIN_PASSWORD 登录。
+0.0.0.0 是监听地址，浏览器和 Agent 应填写实际可访问的服务器 IP 或域名。
 
 接下来，在管理中心添加 Agent 可访问的服务端地址，注册节点，创建目标，再保存并下发任务。远程 Agent 通过私网 / VPN 和 HTTPS 入口接入。
 

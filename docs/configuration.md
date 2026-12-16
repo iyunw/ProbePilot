@@ -6,7 +6,7 @@
 |---|---|---|
 | DATABASE_URL | 必需 | pgx 连接串或 URI |
 | ADMIN_PASSWORD | 必需 | 首次创建 admin 使用；重启仍需提供，已有管理员不被覆盖 |
-| LISTEN | 127.0.0.1:8090 | HTTP 监听地址 |
+| LISTEN | 0.0.0.0:8090 | HTTP 监听地址，默认所有网卡 |
 | PGPASSWORD | 可选 | 不在连接串写密码时由 PG 驱动读取 |
 | PGHOST / PGPORT / PGDATABASE / PGUSER | 可选 | 驱动默认值，显式连接串优先 |
 

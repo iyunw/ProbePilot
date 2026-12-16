@@ -186,7 +186,7 @@ func main() {
 	})
 	addr := os.Getenv("LISTEN")
 	if addr == "" {
-		addr = "127.0.0.1:8090"
+		addr = "0.0.0.0:8090"
 	}
 	log.Println("ProbePilot", addr)
 	s := http.Server{Addr: addr, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

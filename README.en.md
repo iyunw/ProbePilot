@@ -33,7 +33,7 @@ cd deploy
 docker compose up -d --build
 ~~~
 
-The service binds to 127.0.0.1:8090 by default. Use an SSH tunnel for remote administration. Enroll remote agents through a private network or VPN with an HTTPS endpoint.
+The service binds to 0.0.0.0:8090 by default. Open http://SERVER_IP:8090 and allow TCP 8090 in the host firewall if needed. Use the actual server IP or hostname as the connection address. Enroll remote agents through a private network or VPN with an HTTPS endpoint.
 
 See the [deployment guide](docs/deployment.md) for binaries, systemd, Docker and Kubernetes. Prebuilt official images and public release URLs are not available yet.
 

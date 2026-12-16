@@ -41,7 +41,7 @@ services:
       DATABASE_URL: "host=postgres port=5432 dbname=probepilot user=probepilot sslmode=disable"
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
     ports:
-      - "${PROBEPILOT_BIND_IP:-127.0.0.1}:8090:8090"
+      - "${PROBEPILOT_BIND_IP:-0.0.0.0}:8090:8090"
     volumes:
       - config:/config
       - ./releases:/usr/local/bin/releases:ro
