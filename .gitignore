@@ -1,0 +1,30 @@
+.test/
+server.json
+targets.json
+*.exe
+.env
+probepilot
+
+agent-identity.json
+
+deploy/.env
+
+deploy/releases/
+
+# Local deployment and sensitive artifacts
+runtime/
+run/
+*.dump
+*.backup
+*.log
+agent-identity*.json
+
+# Development screenshots may include private topology
+docs/*.png
+
+*.cache/
+
+# Private local overrides
+*.local.env
+server.env
+*-identity.json

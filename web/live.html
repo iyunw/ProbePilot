@@ -1,0 +1,577 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProbePilot · 探测中心</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182b49;font:14px "Segoe UI","Microsoft YaHei",sans-serif}header,section{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{padding:18px 5%;background:#132744;color:white}strong{font-size:21px}main{margin:30px auto;width:90%;max-width:1480px}.right{margin-left:auto}button,select,input{font:inherit;color:inherit;padding:9px 14px;background:white;border:1px solid #dce4ee;border-radius:8px;cursor:pointer}header button{color:#cdf1ff;background:#223e63;border:none}article,aside,dialog{background:white;border:1px solid #dee5ee;border-radius:14px;padding:22px;min-width:0}dialog::backdrop{background:#14284966}.grid{display:grid;grid-template-columns:1fr 340px;gap:20px}article{background:radial-gradient(#dbe3ef 1px,transparent 1px) 0 0/18px 18px,white}h2{margin:0 0 20px}#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}#stats div{background:white;padding:16px;border-radius:12px;border:1px solid #dee5ee}b{display:block;font-size:24px;margin-top:5px}.path{display:grid;grid-template-columns:minmax(0,1fr) 36% minmax(0,1fr);align-items:center;width:100%;background:none;border:0;margin:22px 0;padding:0;overflow-wrap:anywhere}.path span{padding:17px 6px;background:white;border:1px solid #cbd8ea;border-radius:10px;font-weight:bold}.path.selected span,.path:hover span{border:2px solid var(--c)}.path i{background:linear-gradient(var(--c),var(--c)) center/100% 2px no-repeat;color:var(--c);font-style:normal}.path em{display:inline-block;background:white;padding:5px 9px;border:1px solid;border-radius:22px;font-style:normal}.path i:after{content:'▶';float:right;margin-top:6px}small,p{color:#667b97}aside{overflow-wrap:anywhere}.run{display:flex;gap:2px;margin:14px 0}.run i{height:28px;flex:1;max-width:14px;border-radius:2px}hr{border:0;border-top:1px solid #e5eaf2;margin:20px 0}.bad{color:#ff987e}#history{max-height:280px;overflow:auto}#history section{padding:8px 0;border-bottom:1px solid #edf1f6} @media(max-width:940px){.grid{grid-template-columns:100%}#stats{grid-template-columns:repeat(2,1fr)}article{padding:10px}.path em{font-size:11px}.path i:after{display:none}}
+#routes{overflow:auto;min-height:500px}#routes svg{width:100%;min-width:650px}.edge{cursor:pointer}.edge:hover path{stroke-width:4}.edge:focus{outline:none}.edge:focus path{stroke-width:4}#stats{gap:0;background:white;border:1px solid #dee5ee;border-radius:14px}#stats div{border:0;border-radius:0;background:none}.grid article>section{padding-bottom:18px;border-bottom:1px solid #e3eaf3}.toponote{padding:14px;color:#667b97;font-size:12px;border-top:1px solid #e3eaf3}.trend{width:100%;margin-top:12px}
+.tasktable{width:100%;border-collapse:collapse;white-space:nowrap}.tasktable th,.tasktable td{padding:13px 12px;text-align:left;border-bottom:1px solid #e5eaf2}.tasktable th{background:#f7f9fc;color:#71839b;font-weight:normal}.tasktable button{padding:5px 10px}#editorfields{display:grid;grid-template-columns:1fr 1fr;gap:16px}#editorfields label{display:flex;flex-direction:column;gap:7px}#editorfields label:nth-child(4){grid-column:1/-1}#tasksearch{min-width:260px}#manager h2{margin-bottom:8px}
+
+#targetedit{width:820px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 48px);padding:0;border-radius:16px;overflow:hidden;box-shadow:0 24px 100px #10244344}
+#targetedit[open]{display:flex;flex-direction:column}
+.targethead{display:flex;justify-content:space-between;align-items:flex-start;padding:24px 28px 18px;border-bottom:1px solid #e6ebf2;background:white}
+.targethead small{font-size:11px;letter-spacing:1px}.targethead h2{font-size:22px;margin:6px 0}.targethead p{margin:0;font-size:13px}.targethead>button{font-size:24px;border:0;background:#f4f6fa;padding:0;width:32px;height:32px;color:#718298}
+#targetform{display:flex;flex-direction:column;min-height:0}
+.targetbody{overflow:auto;padding:22px 28px;min-height:0;background:#fafbfd}
+.basicgrid{display:grid;grid-template-columns:1fr 180px;gap:18px}
+#targetedit p{margin:0}
+#targetedit label{display:block;font-size:13px;color:#4f6179;margin-bottom:8px}
+.basicgrid>p:nth-child(3){grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.basicgrid>p:nth-child(3)>label{flex:1;margin:0;min-width:180px}
+#targetedit input,#targetedit select,#targetedit textarea{width:100%;max-width:none!important;font:inherit;border:1px solid #d8e1ec;border-radius:7px;background:white;outline:none;box-sizing:border-box;padding:10px 12px}
+#targetedit input:focus,#targetedit select:focus,#targetedit textarea:focus{border-color:#497be7;box-shadow:0 0 0 3px #3d73e918}
+#targetedit input[name=Address]{display:block;margin-top:8px;font-family:Consolas,monospace;font-size:13px}
+#targetedit textarea{resize:vertical;min-height:76px;font:12px/1.7 Consolas,monospace}
+#addresshelp{margin:12px 0 22px;padding:11px 14px!important;background:#eef3fa!important;border:1px solid #e3eaf4;font-size:12px}
+#addresshelp code{font:12px/1.5 Consolas,monospace;margin:5px 0!important}
+#addresshelp small{font-size:11px}
+#httpfields{margin:0;padding:18px!important;display:grid;grid-template-columns:1fr 1fr;gap:18px;background:white;border-color:#e0e7f0!important}
+#httpfields[hidden]{display:none}
+#httpfields legend{font-weight:600;font-size:14px;padding:0 8px}
+#httpfields p:first-of-type{grid-column:1/-1;width:170px}
+#httpfields p.checkstart{grid-column:1/-1;padding-top:18px;border-top:1px solid #e6ecf4}
+#httpfields>small{grid-column:1/-1;font-size:11px;line-height:1.7}
+#dbmode,#pgexpected{padding:16px;background:white;border:1px solid #e0e7f0;border-radius:9px;margin-bottom:14px!important}
+#dbhelp{font-size:12px;line-height:1.9}
+.targetfoot{display:flex;gap:10px;align-items:center;flex-shrink:0;padding:16px 28px;border-top:1px solid #e3eaf3;background:white}
+#targeterr{margin-right:auto;color:#d54759;font-size:12px}
+.saveprimary{background:#2c64dc;color:white;border-color:#2c64dc}
+@media(max-width:600px){#targetedit{max-height:calc(100dvh - 16px)}.basicgrid{grid-template-columns:1fr}.basicgrid>p:nth-child(3){grid-column:auto}#httpfields{grid-template-columns:1fr}.targetbody{padding:16px}.targethead,.targetfoot{padding:16px}}
+[hidden]{display:none!important}#viewsnav{display:flex;background:white;padding:0 5%;border-bottom:1px solid #dfe6ef;gap:22px;overflow:auto}#viewsnav button{border:0;border-radius:0;padding:16px 0;white-space:nowrap;border-bottom:3px solid transparent;color:#6c7e97}#viewsnav button.active{border-color:#3472e9;color:#245bd0}#realviews{background:white;border:1px solid #dfe6ef;border-radius:12px;overflow:hidden}.viewbar{padding:20px;border-bottom:1px solid #e4ebf3}.viewcontent{overflow:auto;min-height:350px}.historynote,.timelineitem{padding:12px 20px}.timeaxis{display:flex;justify-content:space-between;padding:14px 20px;background:#f5f8fc;color:#73859b}.timecells{display:flex;gap:2px;min-width:600px}.timecells button{flex:1;border:0;padding:0;height:25px;border-radius:2px}.timelineitem p{margin:4px 0 10px}
+dialog{position:relative}.dialogclose{position:absolute;right:16px;top:14px;border:0;background:#f1f5fa;color:#708099;font-size:24px;width:32px;height:32px;padding:0;line-height:32px}dialog>h2{padding-right:40px}#installtabs button.active{background:#2c64dc;color:white}.registrationfields{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;margin:20px 0}.registrationfields label{display:flex;flex-direction:column;gap:8px;color:#334c6c}.registrationfields small{font-size:12px;color:#778ba4;line-height:1.7}.registrationhint{background:#f3f7fc;border:1px solid #e0e8f3;border-radius:10px;padding:16px;margin-bottom:18px;font-size:12px;line-height:1.9}.registrationhint strong{font-size:13px}.registrationhint p{margin:7px 0}#loopbackhint{color:#a56917}@media(max-width:600px){.registrationfields{grid-template-columns:1fr}}
+
+#alertdialog{padding:26px;width:1020px!important;background:#f8fafc}
+#alertdialog h2{font-size:22px;margin-bottom:22px}
+#alertform>section:first-child{background:white;border:1px solid #e1e7f0;padding:16px;border-radius:10px;gap:24px}
+#alertform>section:first-child label{font-size:13px;display:flex;align-items:center;gap:6px}
+#channelrows{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#channelrows fieldset{margin:0!important;background:white;padding:16px!important;min-width:0}
+#channelrows fieldset section{gap:8px}
+#channelrows section>input{width:46%;font-size:13px}#channelrows select{font-size:13px;padding:8px}
+#channelrows fieldset p label{display:flex;flex-direction:column;gap:7px;font-size:12px}
+#channelrows fieldset p input{width:100%!important;font-size:12px}
+#channelrows button{font-size:12px;padding:7px 10px}
+#alertform>section:last-of-type{padding:18px;background:white;border-radius:10px;border:1px solid #e1e7f0;margin-top:18px;font-size:13px}
+#alertform>section:last-of-type button,#userform button{background:#2b64db;color:white}
+#alertdialog>p{font-size:12px;line-height:1.9}
+#alertrecords{background:white;border:1px solid #e1e7f0;border-radius:10px}
+@media(max-width:700px){#channelrows{grid-template-columns:1fr}}
+.accountform{display:grid;gap:18px;margin-top:24px}.accountform label{display:flex;flex-direction:column;gap:8px;font-size:13px;color:#536a88}.accountform input{width:100%}.accountform small{font-size:11px;color:#8393aa}.accountform button{justify-self:end}#accountfeedback{color:#d84955}#accounteditor h2{margin-bottom:10px}#routes .edge,#routes .toponode{transition:opacity .18s,filter .18s}#routes svg.hovering .edge:not(.hovered),#routes svg.hovering .toponode:not(.hovered){opacity:.2}#routes .edge.hovered{filter:drop-shadow(0 0 5px #367ae955)}#routes .edge.hovered path:nth-child(2){stroke-width:4;stroke-dasharray:10 6;animation:routeflow .6s linear infinite}#routes .toponode.hovered rect:nth-child(2){stroke:#3c75e9;stroke-width:2}#routes .edge.hovered rect{stroke-width:2}@keyframes routeflow{to{stroke-dashoffset:-16}}@media(prefers-reduced-motion:reduce){#routes .edge.hovered path:nth-child(2){animation:none}}
+
+header.appheader{height:68px;min-height:68px;padding:0 4%;display:flex;justify-content:space-between;flex-wrap:nowrap;gap:16px}
+.brand{display:flex;align-items:center;gap:20px;white-space:nowrap}.brand strong{font-size:22px}.brand>span{color:#a9bdd7;font-size:13px}
+.headeractions{display:flex;align-items:center;gap:22px;white-space:nowrap}.headeractions #sync{color:#a9bdd7;font-size:12px}
+#managementmenu{position:relative}#managementmenu summary{list-style:none;cursor:pointer;padding:9px 16px;background:#243f64;border:1px solid #385477;border-radius:8px;font-size:13px;display:flex;gap:24px;align-items:center}
+#managementmenu summary::-webkit-details-marker{display:none}#managementmenu[open] summary{background:#31527e}
+.managementitems{position:absolute;right:0;top:46px;background:white;border:1px solid #dce5ef;border-radius:12px;padding:7px;min-width:190px;box-shadow:0 12px 40px #10243b26;z-index:20;display:flex;flex-direction:column;gap:3px}
+.managementitems button{background:transparent;color:#294463;border:0;text-align:left;padding:11px 14px;border-radius:6px;font-size:13px}
+.managementitems button:hover{background:#edf3ff;color:#2862d8}
+.managementitems button:nth-child(2),.managementitems button:nth-last-child(2){border-top:1px solid #e8edf5;border-radius:0;margin-top:3px;padding-top:14px}
+#viewsnav{padding:0 4%}
+@media(max-width:760px){.brand>span{display:none}.headeractions{gap:12px}.brand strong{font-size:18px}.headeractions #sync{font-size:10px}header.appheader{height:60px;min-height:60px}}
+@media(max-width:440px){.headeractions #sync{display:none}#viewsnav{gap:18px}#viewsnav button{font-size:12px}}
+.brandlogo{display:flex;align-items:center;gap:10px}.appheader .logoutbutton{font-size:12px;padding:8px 12px;background:transparent;border:1px solid #385477;border-radius:8px;color:#c3d3e8}.appheader .logoutbutton:hover{background:#29496d}@media(max-width:440px){.headeractions{gap:8px}.appheader .logoutbutton{padding:7px;font-size:11px}}#editor{width:700px!important;max-height:90vh;overflow:auto}#editorfields label:nth-child(4){grid-column:auto}#taskpreview{grid-column:1/-1;padding:12px;background:#eef4ff;border-radius:8px;font-size:12px;line-height:1.8}.multiselect{border:1px solid #dce4ee;border-radius:8px;background:white}.multiselect summary{padding:12px;cursor:pointer;list-style-position:inside}.multipanel{padding:10px;border-top:1px solid #e5eaf3}.multipanel>input{width:100%;font-size:12px}.multipanel section{gap:8px;margin:8px 0}.multipanel button{font-size:11px;padding:4px 8px}.optionlist{max-height:180px;overflow:auto}.optionlist label{display:flex!important;flex-direction:row!important;align-items:center;padding:8px;border-radius:5px;font-size:13px;cursor:pointer}.optionlist label[hidden]{display:none!important}.optionlist label:hover{background:#f1f5fc}.optionlist input{margin:0;width:16px;height:16px;accent-color:#2c64dc}
+#tasktoast{position:fixed;top:86px;left:50%;transform:translateX(-50%);background:#eef5ff;color:#2255ac;border:1px solid #9ebff3;box-shadow:0 8px 30px #17395a20;padding:14px 24px;border-radius:10px;z-index:100;font-size:14px}#copytasksform select{width:100%}#routes .toponode{cursor:pointer;outline:none}#routes svg.cardselected .edge:not(.related),#routes svg.cardselected .toponode:not(.related){opacity:.12}#routes svg.cardselected .edge.related{opacity:1;filter:drop-shadow(0 0 3px #4385e955)}#routes svg.cardselected .edge.related path:nth-child(2){stroke-width:4;stroke-dasharray:10 6;animation:routeflow .7s linear infinite}#routes svg.cardselected .toponode.related rect:nth-child(2),#routes .toponode:focus rect:nth-child(2){stroke-width:3}#routes svg.cardselected.hovering .edge.related:not(.hovered),#routes svg.cardselected.hovering .toponode.related:not(.hovered){opacity:.65}@media(prefers-reduced-motion:reduce){#routes svg.cardselected .edge.related path:nth-child(2){animation:none}}
+.querystats{display:flex;gap:25px;flex-wrap:wrap;margin:20px 0;padding:18px;background:#f4f7fc;border-radius:10px}.querystats span{color:#7689a1;font-size:12px}.querystats strong{display:block;color:#203e64;margin-top:8px}#historyqueryform label{font-size:12px;color:#657e9d;display:flex;flex-direction:column;gap:6px}#historystats+div{margin:15px 0}#historytable table{font-size:12px}#maintlist{overflow:auto}
+header.appheader{background:linear-gradient(110deg,#12253f,#182f4e);border-bottom:1px solid #29415f}
+#managementmenu summary{padding:9px 12px;gap:9px;border-radius:9px;background:#ffffff08;border:1px solid #ffffff24;color:#e2ebf8;transition:background .15s}
+#managementmenu summary:hover,#managementmenu[open] summary{background:#ffffff16}
+.managementchevron{margin-left:8px;transition:transform .18s;color:#9db3ce}#managementmenu[open] .managementchevron{transform:rotate(180deg)}
+.managementicon{color:#a7c9ff}
+.managementitems{top:48px;right:0;width:410px;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:12px;border:1px solid #e0e7ef;border-radius:14px;box-shadow:0 16px 50px #0e28422e;background:#fff}
+.managementitems .menugroup{grid-column:1/-1;padding:8px 9px 5px;font-size:11px;font-weight:600;color:#8898ad;letter-spacing:1px}
+.managementitems .menugroup:not(:first-child){border-top:1px solid #e9eef4;margin-top:5px;padding-top:13px}
+.managementitems button,.managementitems button:nth-child(2),.managementitems button:nth-last-child(2){display:flex;gap:11px;align-items:center;padding:11px 9px;border:0;border-radius:9px;margin:0;background:white;color:#294361;white-space:normal;transition:background .15s}
+.managementitems button:hover{background:#f0f5fd;color:#245fd0}
+.menuitemicon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:#567ba6;background:#f1f5fb;flex-shrink:0}
+.managementitems button:hover .menuitemicon{background:#e4eeff;color:#326ae0}
+.menuitemtext{display:flex;flex-direction:column;gap:5px;font-size:13px}.menuitemtext small{color:#8b9bb0;font-size:10px}
+.appheader .logoutbutton{border-color:transparent;color:#b5c6dc}
+#routes .edge path:nth-child(2){stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:540px){.managementitems{width:min(360px,calc(100vw - 32px));right:-75px}.brandlogo{gap:7px}#managementmenu summary{gap:6px;padding:8px}.menuitemtext small{font-size:10px}.managementitems button{padding:10px 6px;gap:8px}}
+</style>
+<header class="appheader"><div class="brand"><strong class="brandlogo"><svg width="34" height="34" viewBox="0 0 34 34" aria-label="ProbePilot"><rect width="34" height="34" rx="10" fill="#2967ea"/><path d="M4 18H11L15 8L20 26L24 15H30" stroke="white" stroke-width="2.5" fill="none"/></svg>ProbePilot</strong><span>分布式探测中心</span></div><div class="headeractions"><span id="sync"></span><details id="managementmenu"><summary aria-label="管理菜单"><svg class="managementicon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>管理中心</span><svg class="managementchevron" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 8 5 5 5-5"/></svg></summary><div class="managementitems"><div class="menugroup">监控配置</div><button aria-label="来源管理" onclick="openSources()"><span class="menuitemicon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5"/></svg></span><span class="menuitemtext"><span>来源管理</span><small>节点状态与注册</small></span></button><button aria-label="目标管理" onclick="openTargets()"><span class="menuitemicon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></span><span class="menuitemtext"><span>目标管理</span><small>协议与健康判断</small></span></button><button aria-label="任务管理" onclick="openTasks()"><span class="menuitemicon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="m8 10 2 2 5-5M8 16h8"/></svg></span><span class="menuitemtext"><span>任务管理</span><small>配置、复制与下发</small></span></button><button aria-label="告警中心" onclick="openAlerts()"><span class="menuitemicon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6"/></svg></span><span class="menuitemtext"><span>告警中心</span><small>通知策略与发送记录</small></span></button><div class="menugroup">系统设置</div><button aria-label="服务端地址" onclick="openServerAddresses()"><span class="menuitemicon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M7 5h10M6 7l5 10m7-10-5 10"/></svg></span><span class="menuitemtext"><span>服务端地址</span><small>Agent 接入地址</small></span></button><button aria-label="账号管理" onclick="openUsers()"><span class="menuitemicon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span class="menuitemtext"><span>账号管理</span><small>账号与访问权限</small></span></button><button aria-label="维护 / 静默" onclick="openMaintenance()"><span class="menuitemicon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 21 7-7m3-6a5 5 0 0 0 7 7L10 4a5 5 0 0 0 3 4Z"/></svg></span><span class="menuitemtext"><span>维护 / 静默</span><small>计划维护与告警静默</small></span></button><button aria-label="数据保留" onclick="days.value=data.days;dlg.showModal()"><span class="menuitemicon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg></span><span class="menuitemtext"><span>数据保留</span><small>历史保存期限</small></span></button></div></details><button class="logoutbutton" onclick="signOut()">退出登录</button></div></header>
+<nav id="viewsnav"></nav><main><section><h1 id="viewtitle">服务拓扑</h1><select class="right" id="source" onchange="draw()"></select><select id="filter" onchange="draw()"><option>全部状态</option><option>仅异常及缺数</option></select></section>
+<div id="stats"></div><div class="grid"><article><section><strong>主动探测链路</strong><small class="right">来源 → 协议 → 目标</small></section><div id="routes"></div><div class="toponote"><span style="color:#058675">● 正常</span>　 <span style="color:#d84955">● 失败</span>　 <span style="color:#8192aa">● 无数据 / 离线</span>　<span style="color:#c38a19">● 部分路径异常</span>　 ·　箭头表示主动探测方向，点击卡片突出关联链路，再次点击或 Esc 取消；点击连线查看详情</div></article><aside id="detail"></aside></div><div id="realviews" hidden></div></main>
+<dialog id="dlg"><h2>PostgreSQL 明细保留期限</h2><input id="days" type="number" required min="1" max="36500"> 天<p>每小时清理一次，缩短期限会立即启动删除。</p><section><button onclick="dlg.close()">取消</button><button onclick="save()">保存</button></section></dialog>
+<dialog id="manager" style="width:min(1000px,96vw);max-height:90vh;overflow:auto"><h2>探测任务管理</h2><p>提交即保存，下发后约 15 秒同步到节点。</p><section style="margin-bottom:16px"><input id="tasksearch" placeholder="搜索名称、来源或目标地址" oninput="taskRows()"><select id="tasksource" onchange="taskRows()"></select><select id="tasktarget" onchange="taskRows()"></select><span id="taskcount" class="right"></span></section><form id="taskform"><div id="taskrows"></div><p id="taskerror" role="alert"></p><section><button type="button" onclick="addTask()">新增任务</button><button type="button" onclick="manager.close()">取消</button><button type="button" onclick="openCopyTasks()">复制节点任务</button><select id="publishnode"><option value="">全部节点</option></select><button id="publish">下发任务</button></section></form></dialog>
+<dialog id="editor" style="width:520px;max-width:94vw"><h2>任务配置</h2><form id="editform"><div id="editorfields"></div><p id="editerror" role="alert"></p><section><button type="button" onclick="editor.close()">取消</button><button>保存任务</button></section></form></dialog><dialog id="assets" style="width:760px;max-width:94vw;max-height:90vh;overflow:auto"><h2 id="assettitle"></h2><div id="assetbody"></div><p id="asseterr"></p><button onclick="assets.close()">关闭</button></dialog>
+<dialog id="targetedit"><div class="targethead"><div><small>目标管理 / 配置</small><h2>探测目标</h2><p>定义连接方式与健康判断规则</p></div><button type="button" aria-label="关闭目标编辑" onclick="targetedit.close()">×</button></div><form id="targetform"><div class="targetbody"><div class="basicgrid"><p><label>目标名称 <input name="Name" required></label></p><p><label>协议 <select name="Kind"><option>http</option><option>tcp</option><option>ping</option><option>pg</option><option>redis</option><option>mysql</option><option>clickhouse</option><option>mongodb</option></select></label></p><p><label>地址 / 连接串 <input name="Address" type="text" required autocomplete="off" style="width:100%"></label></p></div><div id="addresshelp" style="background:#f5f8fc;border-radius:8px;padding:12px;overflow-wrap:anywhere"></div><fieldset id="httpfields" style="border:1px solid #dce4ee;border-radius:8px"><legend>请求配置与健康判断</legend><p><label>请求方法</label><select id="hmethod"><option>GET</option><option>HEAD</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>OPTIONS</option></select></p><p><label>请求头 <small>JSON 对象</small></label><textarea id="hheaders" placeholder='{"Content-Type":"application/json"}' style="width:100%"></textarea></p><p><label>请求体</label><textarea id="hbody" placeholder='{"ping":true}' style="width:100%"></textarea></p><p class="checkstart"><label>健康判断</label><select id="hcheck"><option value="status">状态码</option><option value="content">内容包含</option><option value="both">状态码且内容包含</option></select></p><p><label>允许状态码</label><input id="hstatuses" placeholder="默认 200–299，或填写 200,201,204"></p><p><label>响应内容包含</label><input id="hcontains" placeholder="例如：healthy 或 &quot;status&quot;:&quot;ok&quot;"></p><small>内容使用区分大小写的文本匹配，最多读取 1 MB。仅内容模式忽略状态码。HEAD 不支持内容判断，重定向不自动跟随。</small></fieldset><p id="dbmode"><label>数据库探测模式 <select name="Mode"><option value="readonly">只读</option><option value="readwrite">读写</option></select></label></p><p id="pgexpected"><label>预期数据库状态 <select name="Expected"><option value="">不限</option><option value="readonly">必须只读</option><option value="writable">必须可写</option></select></label><small style="display:block;margin-top:8px">校验数据库或会话只读设置。状态检查失败也会标记异常，账号权限由读写探测验证。</small></p><p id="dbhelp">PG 只读执行 SELECT 1，读写使用 public.probepilot_probe_check 专用表，首次缺失时尝试创建，验证写入、读取、删除和提交。Redis 只读执行 PING，读写使用独立临时键，预期状态需 INFO replication 权限。MySQL 读写使用专用 InnoDB 表。ClickHouse 读写会创建、写入并删除独立 Memory 表，需要相应 DDL 权限。MongoDB 只读查询 probepilot_probe_check 集合，读写创建独立文档、校验并删除；清理失败可能留下文档。预期状态校验 hello 返回的可写主节点与只读状态，不等同于账号写权限。</p></div><div class="targetfoot"><span id="targeterr" role="alert"></span><button type="button" onclick="targetedit.close()">取消</button><button class="saveprimary">保存目标</button></div></form></dialog><dialog id="registration" style="width:850px;max-width:94vw;max-height:90vh;overflow:auto"><h2>注册新节点</h2><p>为每台机器生成一次性注册码，重启使用持久化身份文件。</p><div class="registrationfields"><label>新节点名称<input id="enrollname" placeholder="例如 shanghai-office"><small>用于在来源列表和拓扑中识别这台 Agent。</small></label><label>Agent 连接的服务端地址<select id="enrollserver" onchange="registrationAddressHint()"></select><small>选择已配置的服务端地址，Agent 将通过它下载、注册和上报；地址列表在顶部“服务端地址”中统一维护。</small></label></div><div class="registrationhint"><strong>根据 Agent 所在位置填写</strong><p>同机测试：<code>http://127.0.0.1:8090</code><br>其他局域网机器：<code>http://192.168.1.100:8090</code>（替换为服务端 IP）<br>跨网络节点：<code>https://probe.example.com</code>（替换为服务端域名）</p><p>此处不是待探测目标地址，也不是 Agent 自身地址。请从 Agent 所在机器确认可以访问该地址。</p><p id="loopbackhint"></p></div><button onclick="newEnrollment()">生成安装配置</button><p id="regerror"></p><div id="installarea" hidden><p id="expireslabel"></p><section id="installtabs"></section><p id="installhint"></p><button onclick="copyInstall()">复制配置</button><pre id="installcode" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#10213b;color:#d4e4fa;border-radius:10px;padding:18px;font:12px/1.7 Consolas,monospace;max-height:400px;overflow:auto"></pre></div></dialog><dialog id="alertdialog" style="width:950px;max-width:94vw;max-height:90vh;overflow:auto"><h2>告警中心</h2><form id="alertform"><section><label><input type="checkbox" name="Enabled"> 开启告警</label><label><input type="checkbox" name="Probe"> 探测异常</label><label><input type="checkbox" name="Agent"> Agent 失联</label><label><input type="checkbox" name="Recovery"> 恢复通知</label></section><h3>通知渠道</h3><div id="channelrows"></div><button type="button" onclick="notificationChannels.push({Name:'',Type:'webhook',Enabled:true});renderChannels()">新增渠道</button><section><label>连续失败 <input name="Failures" type="number" min="1" max="20" style="width:80px" required> 次</label><label>连续恢复 <input name="Successes" type="number" min="1" max="20" style="width:80px" required> 次</label><label>失联阈值 <input name="OfflineSeconds" type="number" min="30" max="3600" style="width:90px" required> 秒</label><label>第二次提醒 <input name="SecondMinutes" type="number" min="0" max="10080" value="0" style="width:80px"> 分钟后</label><label>第三次提醒 <input name="ThirdMinutes" type="number" min="0" max="10080" value="0" style="width:80px"> 分钟后</label><label>合并窗口 <input name="MergeSeconds" type="number" min="0" max="300" value="0" style="width:80px"> 秒</label><button>保存策略</button></section><p id="alertfeedback"></p></form><p>仅检测开启的节点触发告警。暂停期间不发新告警；失联时合并为节点告警。第二次间隔从首次提醒起算，第三次从第二次起算；0 表示不提醒。最多三次，恢复后重新计数。合并窗口内同节点、同类型、同渠道的待发事件合成一条，0 为即时发送。各渠道分别记录投递结果，失败最多尝试 5 次。未填写地址仅记录站内事件。</p><h3>发送记录 <button onclick="loadAlertRecords()">刷新</button></h3><div id="alertrecords" style="overflow:auto"></div></dialog><dialog id="usersdialog" style="width:780px;max-width:94vw"><h2>账号管理</h2><p>管理登录账号与访问权限</p><section style="margin:20px 0"><button class="saveprimary" onclick="editAccount('reader')">＋ 新建只读账号</button></section><div id="userlist"></div><p id="userfeedback"></p></dialog><dialog id="accounteditor" style="width:500px;max-width:94vw"><h2 id="accounttitle">新建只读账号</h2><p id="accounthelp"></p><form id="userform" class="accountform"><input id="useraction" type="hidden"><label>用户名<input id="username" required autocomplete="off"></label><label id="currentpasswordrow" hidden>当前管理员密码<input id="currentpassword" type="password" autocomplete="current-password"></label><label>新密码<input id="userpassword" type="password" required minlength="10" maxlength="72" autocomplete="new-password"><small>至少 10 位，最多 72 字节。</small></label><label>确认新密码<input id="userconfirm" type="password" required autocomplete="new-password"></label><p id="accountfeedback" role="alert"></p><button class="saveprimary" id="saveaccount">保存</button></form></dialog><dialog id="serveraddressdialog" style="width:850px;max-width:94vw;max-height:90vh;overflow:auto"><h2>服务端地址</h2><p>统一维护 Agent 接入地址，注册时选择使用。修改列表不会更改已注册 Agent 的连接地址。</p><form id="serveraddressform"><div id="serveraddressrows"></div><p><button type="button" onclick="addressEntries.push({Name:'',URL:'',Default:!addressEntries.length});renderAddresses()">新增地址</button></p><p id="addressfeedback"></p><button class="saveprimary">保存地址列表</button></form></dialog><div id="tasktoast" role="status" aria-live="polite" hidden></div><dialog id="copytasksdialog" style="width:520px;max-width:94vw"><h2>复制节点任务</h2><p>复制当前已保存的任务配置，已有目标组合跳过。复制完成后需下发才生效。</p><form id="copytasksform"><p>从节点 <select id="copyfrom" required></select></p><p>复制到 <select id="copyto" required></select></p><p id="copyfeedback"></p><button class="saveprimary">复制并保存</button></form></dialog><dialog id="maintenancedialog" style="width:900px;max-width:94vw;max-height:90vh;overflow:auto"><h2>维护窗口 / 告警静默</h2><p>维护期间继续探测和存储，暂停对应告警。起始时间设为现在即可立即静默。</p><form id="maintenanceform"><section><label>节点<select id="maintnode"></select></label><label>目标<select id="mainttarget"></select></label><label>开始<input id="maintstart" type="datetime-local" required></label><label>结束<input id="maintend" type="datetime-local" required></label></section><p><input id="maintreason" maxlength="300" placeholder="维护原因"><button class="saveprimary">保存维护窗口</button></p><p id="maintfeedback"></p></form><div id="maintlist"></div></dialog><script>
+managementmenu.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>managementmenu.open=false))
+document.addEventListener('click',e=>{if(!managementmenu.contains(e.target))managementmenu.open=false})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')managementmenu.open=false})
+let data={tasks:[]},selected
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const stageLabel=s=>s.includes('expected readonly actual writable')?'预期只读，实际可写':s.includes('expected writable actual readonly')?'预期可写，实际只读':({'pg expected readonly actual writable':'预期只读，实际可写','pg expected writable actual readonly':'预期可写，实际只读','pg state check':'数据库状态检查失败','pg readonly':'数据库处于只读状态','pg write':'数据库写入失败'})[s]||s
+const colors=['#058675','#d84955','#8192aa']
+const status=({task:t,samples:[v],paused})=>paused||(data.nodes||[]).some(n=>n.Node===t.Node&&n.State!=='online')?2:!v||Date.parse(data.now)-Date.parse(v.Ts)>(2*t.Every+t.Timeout)*1000?2:v.OK?0:1
+
+
+let selectedTopologyCard=null
+function selectTopologyCard(card){
+ const value={kind:card.dataset.kind,name:card.dataset.name}
+ selectedTopologyCard=selectedTopologyCard?.kind===value.kind&&selectedTopologyCard?.name===value.name?null:value
+ applyCardHighlight()
+}
+function applyCardHighlight(){
+ const svg=document.querySelector('#routes svg');if(!svg)return
+ svg.classList.toggle('cardselected',!!selectedTopologyCard)
+ svg.querySelectorAll('.related').forEach(n=>n.classList.remove('related'))
+ if(!selectedTopologyCard)return
+ const field=selectedTopologyCard.kind==='source'?'source':'target',other=field==='source'?'target':'source'
+ const names=new Set()
+ svg.querySelectorAll('.edge').forEach(edge=>{if(edge.dataset[field]===selectedTopologyCard.name){edge.classList.add('related');names.add(edge.dataset[other])}})
+ svg.querySelectorAll('.toponode').forEach(card=>{if(card.dataset.kind===selectedTopologyCard.kind&&card.dataset.name===selectedTopologyCard.name||card.dataset.kind!==selectedTopologyCard.kind&&names.has(card.dataset.name))card.classList.add('related')})
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){selectedTopologyCard=null;applyCardHighlight()}})
+function hoverRoute(edge){
+ clearRouteHover();const svg=edge.closest('svg');svg.classList.add('hovering');edge.classList.add('hovered')
+ const title=edge.getAttribute('aria-label').split(' → ')
+ svg.querySelectorAll('.toponode').forEach(n=>{if(title.includes(n.querySelector('title')?.textContent))n.classList.add('hovered')})
+}
+function clearRouteHover(){document.querySelectorAll('#routes .hovered,#routes svg.hovering').forEach(n=>n.classList.remove('hovered','hovering'))}
+function topology(ids){
+ if(!ids.length)return '<p>暂无匹配的任务</p>'
+ const sources=[...new Set(ids.map(i=>data.tasks[i].task.Node))]
+ const targets=[...new Set(ids.map(i=>data.tasks[i].task.Name))]
+ const height=Math.max(500,Math.max(sources.length,targets.length)*125+100)
+ const y=(n,len)=>60+(n+.5)*(height-100)/len
+ let svg='<svg viewBox="0 0 840 '+height+'" role="img" aria-label="实时探测拓扑"><text x="130" y="30" fill="#71839a">探测节点</text><text x="650" y="30" fill="#71839a">业务服务</text>'
+ colors.forEach((c,i)=>svg+='<defs><marker id="arr'+i+'" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" refX="9" refY="6" orient="auto"><path d="M2 2L9 6L2 10" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>')
+ ids.forEach((i,n)=>{
+ const t=data.tasks[i].task,st=status(data.tasks[i]),c=colors[st],sy=y(sources.indexOf(t.Node),sources.length),ty=y(targets.indexOf(t.Name),targets.length),mid=(sy+ty)/2, x=385+(n%3-1)*28
+ svg+='<g class="edge" data-source="'+esc(t.Node)+'" data-target="'+esc(t.Name)+'" onmouseenter="hoverRoute(this)" onmouseleave="clearRouteHover()" onfocus="hoverRoute(this)" onblur="clearRouteHover()" tabindex="0" role="button" aria-label="'+esc(t.Node+' → '+t.Name)+'" onclick="selected='+i+';draw()" onkeydown="if(event.keyCode===13){selected='+i+';draw()}"><path d="M240 '+sy+' C390 '+sy+' 450 '+ty+' 600 '+ty+'" fill="none" stroke="transparent" stroke-width="20"/><path d="M240 '+sy+' C390 '+sy+' 450 '+ty+' 600 '+ty+'" fill="none" stroke="'+c+'" stroke-width="'+(selected===i?3:2)+'" marker-end="url(#arr'+st+')" '+(st===1?'stroke-dasharray="9 6"':'')+'/><rect x="'+(x-62)+'" y="'+(mid-14)+'" width="124" height="28" rx="14" fill="'+(selected===i?c:'white')+'" stroke="'+c+'"/><text x="'+x+'" y="'+(mid+5)+'" text-anchor="middle" font-size="12" fill="'+(selected===i?'white':c)+'">'+esc(t.Kind.toUpperCase())+' · '+(st===2?'无数据':st?'失败':data.tasks[i].samples[0].MS+' ms')+'</text></g>'
+ })
+
+ function card(x,cy,title,sub,icon,c,kind){
+ return '<g class="toponode" role="button" tabindex="0" data-kind="'+kind+'" data-name="'+esc(title)+'" onclick="selectTopologyCard(this)" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();selectTopologyCard(this)}" data-state="'+esc(sub)+'" transform="translate('+x+' '+(cy-36)+')"><rect y="4" width="210" height="76" rx="12" fill="'+c+'20"/><rect width="210" height="76" rx="12" fill="'+c+'08" stroke="'+c+'" stroke-width="1.8"/><rect x="12" y="18" width="38" height="38" rx="10" fill="'+c+'16"/><text x="31" y="44" text-anchor="middle" fill="'+c+'" font-size="23">'+icon+'</text><text x="61" y="32" font-size="15" font-weight="bold" fill="#203b60">'+esc(title.length>13?title.slice(0,12)+'…':title)+'</text><circle cx="64" cy="51" r="3" fill="'+c+'"/><text x="73" y="55" font-size="11" fill="'+c+'">'+esc(sub)+'</text><title>'+esc(title)+'</title></g>'
+ }
+ sources.forEach((v,i)=>{
+ const n=(data.nodes||[]).find(n=>n.Node===v),s=n?.Paused?'检测已暂停':n?.State==='offline'?'Agent 已离线':n?.State==='unknown'?'Agent 未连接':'Agent 在线'
+ const c=!n||n.State==='online'&&!n.Paused?colors[0]:colors[2]
+ svg+=card(30,y(i,sources.length),v,s,'▣',c,'source')
+ })
+ targets.forEach((v,i)=>{
+ const paths=data.tasks.filter(x=>x.task.Name===v),states=paths.map(status)
+ const failed=states.filter(s=>s===1).length,unknown=states.filter(s=>s===2).length
+ let c=colors[0],label='全部路径正常'
+ if(failed===states.length){c=colors[1];label='所有路径探测失败'}
+ else if(unknown===states.length){c=colors[2];label='全部路径无数据'}
+ else if(failed||unknown){c='#c38a19';label=failed?'部分路径异常':'部分路径无数据'}
+ svg+=card(600,y(i,targets.length),v,label,'◈',c,'target')
+ })
+ return svg+'</svg>'
+}
+function trend(h){
+ const v=h.slice().reverse(),max=Math.max(1,...v.filter(x=>x.OK).map(x=>x.MS))
+ return '<hr><h3>延迟趋势</h3><small>最近 '+v.length+' 次实际探测 · 峰值 '+max+' ms</small><svg class="trend" viewBox="0 0 280 110"><path d="M0 15H280M0 55H280M0 95H280" stroke="#dee6f1" stroke-dasharray="4"/>'+v.map((x,i)=>{
+ let px=v.length===1?140:i*280/(v.length-1)
+ return x.OK?'<circle cx="'+px+'" cy="'+(95-x.MS/max*75)+'" r="3" fill="#3972ed"/>':'<path d="M'+px+' 10V98" stroke="#df495b" stroke-width="3"/>'}).join('')+'</svg><small>红色竖线表示失败，失败不计为零延迟。</small>'
+}
+function draw(){
+ if(activeView){drawViews();return}
+ const all=data.tasks, cur=source.value
+ source.innerHTML='<option value="">全部节点</option>'+[...new Set(all.map(x=>x.task.Node))].map(n=>'<option>'+esc(n)+'</option>').join('')
+ source.value=cur
+ stats.innerHTML=['探测任务','正常','失败','无数据 / 过期'].map((s,i)=>'<div>'+s+'<b style="color:'+(colors[i-1]||'#183653')+'">'+all.filter(x=>!i||status(x)==i-1).length+'</b></div>').join('')
+ const ids=all.map((_,i)=>i).filter(i=>(!source.value||all[i].task.Node===source.value)&&(!filter.selectedIndex||status(all[i])))
+ if(!ids.includes(selected))selected=ids[0]
+ routes.innerHTML=topology(ids);applyCardHighlight()
+ if(!ids.length){detail.innerHTML='暂无链路';return}
+ const {task:t,samples:h}=all[selected],s=status(all[selected])
+ const scroll=document.getElementById('history')?.scrollTop||0
+ detail.innerHTML='<h2>'+esc(t.Node)+' → '+esc(t.Name)+'</h2><small>每 '+t.Every+' 秒 · 超时 '+t.Timeout+' 秒</small><b style="color:'+colors[s]+'">'+(all[selected].paused?'检测已暂停':['正常','失败','等待新数据'][s])+'</b><hr>最近 '+h.length+' 次 · 从左到右<div class="run">'+h.slice().reverse().map(v=>'<i style="background:'+colors[+!v.OK]+'"></i>').join('')+'</div><div id="history">'+h.map(v=>'<section><small>'+new Date(v.Ts).toLocaleString()+'</small><span style="color:'+colors[+!v.OK]+'">'+esc(stageLabel(v.Stage))+'</span><span class="right">'+v.MS+' ms</span></section>').join('')+'</div><hr>同目标来源对比'+all.map((x,i)=>x.task.Name===t.Name&&x.task.Kind===t.Kind?'<p><button onclick="source.value=filter.value=\'\';filter.selectedIndex=0;selected='+i+';draw()">'+esc(x.task.Node)+' · '+['正常','失败','缺数'][status(x)]+'</button></p>':'').join('')
+ detail.insertAdjacentHTML('beforeend',trend(h));document.getElementById('history').scrollTop=scroll
+}
+async function refresh(){try{const r=await fetch('/state');if(!r.ok)throw Error();data=await r.json();draw();sync.textContent='更新于 '+new Date(data.now).toLocaleTimeString();sync.className='right'}catch{sync.textContent='刷新失败 · 当前为旧快照';sync.className='right bad'}}
+async function save(){if(!days.reportValidity()||days.valueAsNumber<data.days&&!confirm('超期记录将永久删除，继续吗？'))return
+try{const r=await fetch('/policy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(days.valueAsNumber)});if(!r.ok)throw Error();dlg.close();refresh()}catch{alert('保存失败')}}
+
+let draft=[],nodeNames=[],catalog=[]
+
+
+const localDateInput=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+let historyCursor=null,historyCursorStack=[],historyParams=null,historyResult=null
+function mountHistorySearch(){
+ realviews.innerHTML='<section class="viewbar"><strong>历史数据查询</strong><small>查询保留期内数据，包含已删除任务的历史</small></section><div style="padding:20px"><form id="historyqueryform"><section><label>时间范围<select id="historypreset"><option value="24">最近 24 小时</option><option value="1">最近 1 小时</option><option value="168">最近 7 天</option><option value="720">最近 30 天</option><option value="">自定义</option></select></label><label>开始<input type="datetime-local" id="historystart" required></label><label>结束<input type="datetime-local" id="historyend" required></label><label>来源<select id="historynode"><option value="">全部节点</option></select></label><label>目标<select id="historytarget"><option value="">全部目标</option></select></label><label>状态<select id="historystatus"><option value="">全部状态</option><option value="success">成功</option><option value="failure">失败</option></select></label><button class="saveprimary" id="historysubmit">查询</button></section></form><p id="historyfeedback" role="status"></p><div id="historystats"></div><div id="historytrend"></div><section><button id="historyprevious" disabled>上一页</button><button id="historynext" disabled>下一页</button><button id="historyexport" disabled>导出当前页 CSV</button></section><div id="historytable" style="overflow:auto;margin-top:15px"></div></div>'
+ historyCursor=null;historyCursorStack=[];historyParams=null
+ const setRange=()=>{if(!historypreset.value)return;const end=new Date();historystart.value=localDateInput(new Date(end.getTime()-Number(historypreset.value)*3600000));historyend.value=localDateInput(end)}
+ historypreset.onchange=setRange;historystart.oninput=historyend.oninput=()=>historypreset.value='';setRange()
+ fetch('/history/options').then(r=>r.json()).then(rows=>{if(!document.getElementById('historynode'))return;historynode.innerHTML='<option value="">全部节点</option>'+[...new Set(rows.map(x=>x.Node))].map(n=>'<option>'+esc(n)+'</option>').join('');historytarget.innerHTML='<option value="">全部目标</option>'+[...new Set(rows.map(x=>x.Target))].map(n=>'<option>'+esc(n)+'</option>').join('')}).catch(()=>historyfeedback.textContent='历史筛选项加载失败，可稍后刷新')
+ historyqueryform.onsubmit=e=>{e.preventDefault();historyCursor=null;historyCursorStack=[];historyParams=new URLSearchParams({start:new Date(historystart.value).toISOString(),end:new Date(historyend.value).toISOString(),node:historynode.value,target:historytarget.value,status:historystatus.value});queryHistory()}
+ historynext.onclick=()=>{if(!historyResult?.More)return;historyCursorStack.push(historyCursor);const row=historyResult.Items.at(-1);historyCursor={before:row.Time,id:row.ID};queryHistory()}
+ historyprevious.onclick=()=>{historyCursor=historyCursorStack.pop()||null;queryHistory()}
+ historyexport.onclick=async()=>{const q=historyQueryParams();q.set('format','csv');const r=await fetch('/history/search?'+q);if(!r.ok){historyfeedback.textContent='导出失败';return};const url=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=url;a.download='probe-history.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+}
+function historyQueryParams(){const q=new URLSearchParams(historyParams);if(historyCursor){q.set('before',historyCursor.before);q.set('id',historyCursor.id)}return q}
+async function queryHistory(){
+ if(!historyParams)return
+ historysubmit.disabled=historynext.disabled=historyprevious.disabled=true;historyfeedback.textContent='正在查询历史数据…'
+ try{
+ const r=await fetch('/history/search?'+historyQueryParams());if(!r.ok)throw Error(await r.text());const v=await r.json();if(!document.getElementById('historytable'))return;historyResult=v
+ historyfeedback.textContent='实际查询起点 '+new Date(v.EffectiveStart).toLocaleString()+' · 每页最多 500 条 · 可用率按已采样数据计算，不包含缺数时间'
+ historystats.innerHTML='<div class="querystats"><span>样本总数<strong>'+v.Total+'</strong></span><span>采样成功率<strong>'+(v.Total?(v.Success*100/v.Total).toFixed(2)+'%':'—')+'</strong></span><span>成功平均耗时<strong>'+v.AverageMS.toFixed(1)+' ms</strong></span><span>成功最大耗时<strong>'+v.MaxMS+' ms</strong></span></div>'
+ const trend=v.Trend,max=Math.max(1,...trend.map(t=>t.AverageMS)),start=Date.parse(v.EffectiveStart),duration=Math.max(1,Date.parse(v.End)-start)
+ historytrend.innerHTML='<small>聚合趋势 · 蓝色为成功平均耗时，红色表示该时间桶存在失败</small><svg width="100%" height="140" viewBox="0 0 1000 140" preserveAspectRatio="none">'+trend.map(t=>{const x=Math.max(0,(Date.parse(t.Time)-start)*1000/duration);return (t.Failures?'<path d="M'+x+' 5V130" stroke="#d84955" opacity=".3"/>':'')+(t.Count>t.Failures?'<circle cx="'+x+'" cy="'+(125-t.AverageMS/max*110)+'" r="3" fill="#3674e7"/>':'')}).join('')+'</svg>'
+ historytable.innerHTML='<table class="tasktable"><tr><th>采样时间</th><th>来源</th><th>目标</th><th>结果</th><th>耗时</th><th>详情</th><th>任务版本</th></tr>'+v.Items.map(x=>'<tr><td>'+new Date(x.Time).toLocaleString()+'</td><td>'+esc(x.Node)+'</td><td>'+esc(x.Target)+'</td><td style="color:'+(x.OK?'#058675':'#d84955')+'">'+(x.OK?'成功':'失败')+'</td><td>'+x.MS+' ms</td><td>'+esc(stageLabel(x.Stage))+'</td><td>'+esc((x.Revision||'旧版').slice(0,8))+'</td></tr>').join('')+'</table>'+(!v.Items.length?'<p>该范围内没有采样数据</p>':'')
+ historynext.disabled=!v.More;historyprevious.disabled=!historyCursorStack.length;historyexport.disabled=!v.Items.length
+ }catch(e){historyfeedback.textContent='查询失败：'+e.message}finally{if(document.getElementById('historysubmit'))historysubmit.disabled=false}
+}
+async function openMaintenance(){
+ try{await loadAssets();maintnode.innerHTML='<option value="">全部节点</option>'+nodeNames.map(n=>'<option>'+esc(n)+'</option>').join('');mainttarget.innerHTML='<option value="">全部目标</option>'+catalog.map(n=>'<option>'+esc(n.Name)+'</option>').join('');maintstart.value=localDateInput(new Date());maintend.value=localDateInput(new Date(Date.now()+30*60000));maintfeedback.textContent='';await loadMaintenance();maintenancedialog.showModal()}catch{alert('维护窗口加载失败')}
+}
+async function loadMaintenance(){
+ const r=await fetch('/admin/maintenance');if(!r.ok)throw Error();const rows=await r.json()
+ maintlist.innerHTML='<table class="tasktable"><tr><th>范围</th><th>时间</th><th>原因</th><th></th></tr>'+rows.map(v=>'<tr><td>'+esc(v.Node||'全部节点')+' / '+esc(v.Target||'全部目标')+'</td><td>'+new Date(v.Start).toLocaleString()+' — '+new Date(v.End).toLocaleString()+'</td><td>'+esc(v.Reason)+'</td><td><button onclick="cancelMaintenance('+v.ID+')">删除 / 取消</button></td></tr>').join('')+'</table>'
+}
+async function cancelMaintenance(id){const r=await fetch('/admin/maintenance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ID:id})});if(r.ok)loadMaintenance();else maintfeedback.textContent='取消失败'}
+maintenanceform.onsubmit=async e=>{
+ e.preventDefault()
+ const start=new Date(maintstart.value),end=new Date(maintend.value);if(end<=start){maintfeedback.textContent='结束时间需晚于开始时间';return}
+ const r=await fetch('/admin/maintenance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Node:maintnode.value,Target:mainttarget.value,Start:start.toISOString(),End:end.toISOString(),Reason:maintreason.value})})
+ maintfeedback.textContent=r.ok?'已保存，维护期间继续探测并暂停告警':'保存失败';if(r.ok)loadMaintenance()
+}
+let taskToastTimer
+function notifyTasks(text){tasktoast.textContent=text;tasktoast.hidden=false;clearTimeout(taskToastTimer);taskToastTimer=setTimeout(()=>tasktoast.hidden=true,7000)}
+function openCopyTasks(){
+ const options=nodeNames.map(n=>'<option>'+esc(n)+'</option>').join('')
+ copyfrom.innerHTML=copyto.innerHTML=options
+ if(nodeNames.length>1)copyto.selectedIndex=1
+ copyfeedback.textContent='';copytasksdialog.showModal()
+}
+copytasksform.onsubmit=async e=>{
+ e.preventDefault();const from=copyfrom.value,to=copyto.value
+ if(from===to){copyfeedback.textContent='请选择不同的节点';return}
+ const tasks=draft.filter(t=>t.Node===from);if(!tasks.length){copyfeedback.textContent='来源节点没有已保存任务';return}
+ const previous=draft.slice();let count=0
+ for(const t of tasks){if(!draft.some(v=>v.Node===to&&v.Name===t.Name)){draft.push({...t,Node:to});count++}}
+ if(!count){copyfeedback.textContent='目标节点已存在全部任务，无需复制';return}
+ try{await persistDraft();taskRows();copytasksdialog.close();notifyTasks('已复制 '+count+' 条任务到 '+to+'，需下发后才生效')}catch(e){draft=previous;copyfeedback.textContent='复制保存失败：'+e.message}
+}
+async function persistDraft(){
+ const r=await fetch('/admin/drafts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)})
+ if(!r.ok)throw Error(await r.text())
+ notifyTasks('保存成功，请点击“下发任务”后才会生效');taskerror.textContent='已保存，需下发任务后才会生效';taskerror.style.color='#b07a10'
+}
+async function removeTask(i){const previous=draft.slice();draft.splice(i,1);try{await persistDraft();taskRows()}catch(e){draft=previous;taskerror.textContent='保存失败：'+e.message}}
+async function openTasks(){
+ try{const r=await fetch('/admin/tasks');if(!r.ok)throw Error();const v=await r.json();draft=v.tasks||[];nodeNames=v.nodes;catalog=v.targets||[];taskerror.textContent='';tasksearch.value='';tasksource.innerHTML='<option value="">全部来源</option>'+nodeNames.map(n=>'<option>'+esc(n)+'</option>').join('');tasktarget.innerHTML='<option value="">全部目标</option>'+[...new Set(draft.map(t=>t.Name))].map(n=>'<option>'+esc(n)+'</option>').join('');publishnode.innerHTML='<option value="">全部节点</option>'+nodeNames.map(n=>'<option>'+esc(n)+'</option>').join('');taskRows();manager.showModal()}catch{alert('任务加载失败')}
+}
+function targetLabel(t){
+ try{const u=new URL(t.Address);return u.hostname+(u.port?':'+u.port:'')+(t.Kind==='http'?u.pathname:'')}catch{return t.Address.includes('@')?'连接地址已隐藏':t.Address}
+}
+function taskRows(){
+ const q=tasksearch.value.trim().toLowerCase()
+ const ids=draft.map((_,i)=>i).filter(i=>{const t=draft[i];return (!tasksource.value||t.Node===tasksource.value)&&(!tasktarget.value||t.Name===tasktarget.value)&&(!q||[t.Name,t.Node,targetLabel(t),t.Kind].join(' ').toLowerCase().includes(q))})
+ taskcount.textContent=ids.length+' / '+draft.length+' 条任务'
+ taskrows.innerHTML='<div style="overflow:auto"><table class="tasktable"><thead><tr><th>来源节点</th><th>目标</th><th>协议</th><th>周期 / 超时</th><th>操作</th></tr></thead><tbody>'+ids.map(i=>{const t=draft[i];return '<tr><td>'+esc(t.Node)+'</td><td><strong style="font-size:14px">'+esc(t.Name)+'</strong><small style="display:block;margin-top:5px">'+esc(targetLabel(t))+'</small></td><td>'+esc(t.Kind.toUpperCase())+'</td><td>'+t.Every+'s / '+t.Timeout+'s</td><td><button type="button" onclick="editTask('+i+')">编辑</button> <button type="button" onclick="removeTask('+i+')">移除</button></td></tr>'}).join('')+'</tbody></table>'+(!ids.length?'<p style="text-align:center;padding:25px">没有匹配的任务</p>':'')+'</div>'
+}
+let editing=-1
+
+function updateTaskPreview(){
+ const f=new FormData(editform),nodes=f.getAll('Node'),targets=f.getAll('Name')
+ editform.querySelectorAll('.multiselect').forEach(d=>{const count=d.querySelectorAll('input:checked').length;d.querySelector('summary').textContent=count?'已选择 '+count+' 项':'请选择'})
+ const combinations=nodes.flatMap(Node=>targets.map(Name=>({Node,Name}))),exists=combinations.filter(v=>draft.some((t,i)=>i!==editing&&t.Node===v.Node&&t.Name===v.Name)).length
+ taskpreview.textContent=nodes.length+' 个来源 × '+targets.length+' 个目标 = '+combinations.length+' 条组合；'+(combinations.length-exists)+' 条待保存，跳过 '+exists+' 条已存在任务。'+(editing>=0?'当前编辑任务将被选中的组合替换。':'')
+}
+function selectTaskGroup(key,all){
+ editform.querySelectorAll('input[name="'+key+'"]').forEach(e=>{if(!e.closest('label').hidden)e.checked=all})
+ updateTaskPreview()
+}
+function searchTaskOptions(input){
+ const q=input.value.trim().toLowerCase()
+ input.closest('.multiselect').querySelectorAll('.optionlist label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q))
+}
+function editTask(i){
+ editing=i;const t=i<0?{Node:'',Name:'',Every:10,Timeout:3}:draft[i]
+ editorfields.innerHTML=['Node','Name','Every','Timeout'].map(k=>{
+ const title={Node:'来源节点（多选）',Name:'探测目标（多选）',Every:'探测周期（秒）',Timeout:'超时时间（秒）'}[k],opts=k==='Node'?nodeNames:k==='Name'?catalog.map(x=>x.Name):null
+ if(opts)return '<div><label>'+title+'</label><details class="multiselect"><summary>请选择</summary><div class="multipanel"><input placeholder="搜索" oninput="searchTaskOptions(this)"><section><button type="button" data-key="'+k+'" onclick="selectTaskGroup(this.dataset.key,true)">全选</button><button type="button" data-key="'+k+'" onclick="selectTaskGroup(this.dataset.key,false)">清空</button></section><div class="optionlist">'+opts.map(v=>'<label><input type="checkbox" name="'+k+'" value="'+esc(v)+'" '+(v===t[k]?'checked':'')+' onchange="updateTaskPreview()">'+esc(v)+'</label>').join('')+'</div></div></details></div>'
+ return '<label>'+title+'<input name="'+k+'" required type="number" min="1" max="86400" value="'+t[k]+'"></label>'
+ }).join('')+'<p id="taskpreview"></p>'
+ editerror.textContent='';updateTaskPreview();editor.showModal()
+}
+function addTask(){editTask(-1)}
+editform.onsubmit=async e=>{
+ e.preventDefault()
+ const f=new FormData(editform),nodes=f.getAll('Node'),targets=f.getAll('Name'),Every=+f.get('Every'),Timeout=+f.get('Timeout')
+ if(!nodes.length||!targets.length){editerror.textContent='请至少选择一个来源节点和一个目标';return}
+ if(Every<=Timeout){editerror.textContent='周期必须大于超时';return}
+ const previous=draft.slice(),next=draft.filter((_,i)=>i!==editing)
+ for(const Node of nodes)for(const Name of targets){
+ if(next.some(t=>t.Node===Node&&t.Name===Name))continue
+ const t=catalog.find(t=>t.Name===Name);if(!t){editerror.textContent='目标已不存在，请刷新';return}
+ next.push({Node,Name,Every,Timeout,Kind:t.Kind,Address:t.Address,Mode:t.Mode,Expected:t.Expected,HTTP:t.HTTP})
+ }
+ draft=next
+ const save=editform.querySelector('button:not([type="button"])');if(save)save.disabled=true
+ try{await persistDraft();tasksearch.value='';tasksource.value=tasktarget.value='';taskRows();editor.close()}catch(e){draft=previous;editerror.textContent='保存失败：'+e.message}finally{if(save)save.disabled=false}
+}
+
+taskrows.oninput=e=>{const {i,key}=e.target.dataset;if(key)draft[+i][key]=['Every','Timeout'].includes(key)?e.target.valueAsNumber:e.target.value}
+taskform.onsubmit=async e=>{
+ e.preventDefault();taskerror.textContent=''
+ if(draft.some(t=>t.Every<=t.Timeout)){taskerror.textContent='周期必须大于超时时间';return}
+ if(!draft.length&&!confirm('将移除所有探测任务，继续吗？'))return
+ publish.disabled=true
+ try{const r=await fetch('/admin/tasks'+(publishnode.value?'?node='+encodeURIComponent(publishnode.value):''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});if(!r.ok)throw Error(await r.text());notifyTasks((publishnode.value||"全部节点")+"任务已下发，约 15 秒内生效");taskerror.textContent="任务已下发";taskerror.style.color="#078875";refresh()}catch(e){taskerror.textContent='保存失败：'+e.message}finally{publish.disabled=false}
+}
+
+let targetIndex=-1
+async function loadAssets(){const r=await fetch('/admin/tasks');if(!r.ok)throw Error();const v=await r.json();catalog=v.targets||[];nodeNames=v.nodes;return v}
+
+let sourceRefresh
+assets.addEventListener('close',()=>clearTimeout(sourceRefresh))
+async function openSources(){
+ try{
+ const r=await fetch('/admin/nodes');if(!r.ok)throw Error();const nodes=await r.json()
+ assettitle.textContent='来源节点'
+ assetbody.innerHTML='<button onclick="openRegistration()">＋ 注册新节点</button><table class="tasktable"><tr><th>节点</th><th>状态</th><th>最后联系</th><th>检测</th><th>任务下发 / 执行</th><th>版本 / 升级</th><th>操作</th></tr>'+nodes.map((n,i)=>'<tr><td>'+esc(n.Node)+'</td><td><span style="color:'+(n.Status==='在线'?'#058675':n.Status==='失联'?'#d84955':'#8192aa')+'">● '+n.Status+'</span></td><td>'+(n.LastSeen?new Date(n.LastSeen).toLocaleString():'尚未联系')+'</td><td><button role="switch" aria-checked="'+(!n.Paused)+'" style="color:'+(n.Paused?'#8192aa':'#058675')+'" data-node="'+esc(n.Node)+'" data-paused="'+n.Paused+'" onclick="toggleDetection(this)">'+(n.Paused?'已暂停 · 开启':'检测中 · 暂停')+'</button></td><td><span>'+esc(n.Delivery||'未确认')+'</span><br><small title="'+esc(n.DesiredRevision||'')+'">目标 '+esc((n.DesiredRevision||'').slice(0,8))+'</small><br><small title="'+esc(n.AppliedRevision||'')+'">已应用 '+esc((n.AppliedRevision||'').slice(0,8)||'—')+'</small><br><small>执行 '+n.Running+' · 待补传 '+n.Queued+' · 丢弃 '+n.Dropped+' · 跳过 '+n.Skipped+'</small></td><td>'+nodeVersionCell(n)+'</td><td><button onclick="deleteSource(this.dataset.node)" data-node="'+esc(n.Node)+'">删除</button></td></tr>').join('')+'</table><p>暂停检测后保留任务与节点联系，约 15 秒内生效，在途结果停止入库。节点每 15 秒联系中心，超过 45 秒未联系标记失联。失联节点会保留，直到手动删除。</p>'
+ if(!assets.open)assets.showModal()
+ clearTimeout(sourceRefresh);sourceRefresh=setTimeout(()=>{if(assets.open&&assettitle.textContent==='来源节点'&&!registration.open)openSources()},5000)
+ }catch{asseterr.textContent='节点状态加载失败'}
+}
+
+function nodeVersionCell(n){
+ if(!n.Version)return '<span style="color:#8192aa">未上报版本</span>'
+ const version='<code title="'+esc(n.Version)+'" style="font-size:12px">'+esc(n.Version.slice(0,12))+'</code><br>'
+ if(n.LatestVersion===n.Version)return version+'<small style="color:#058675">已是最新</small>'
+ if(!n.LatestVersion)return version+'<small>暂无匹配发布包</small>'
+ if(n.Upgrade==='pending')return version+'<small style="color:#b58112">等待升级</small>'
+ return version+(n.Upgrade==='failed'?'<small style="color:#d84955">升级失败 </small>':'')+(n.CanUpgrade?'<button data-node="'+esc(n.Node)+'" onclick="upgradeNode(this.dataset.node)">升级</button>':'')
+}
+async function upgradeNode(node){
+ if(!confirm('升级 '+node+'？期间探测会短暂中断。容器部署请通过更新镜像升级。'))return
+ try{const r=await fetch('/admin/nodes/upgrade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Node:node})});if(!r.ok)throw Error(await r.text());await openSources()}catch(e){asseterr.textContent=e.message}
+}
+async function toggleDetection(button){
+ button.disabled=true
+ try{const r=await fetch('/admin/nodes/toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Node:button.dataset.node,Paused:button.dataset.paused!=='true'})});if(!r.ok)throw Error();await openSources();refresh()}catch{asseterr.textContent='操作失败，请重试';button.disabled=false}
+}
+async function deleteSource(node){
+ if(!confirm('删除节点 '+node+'？关联的已下发任务与待下发任务将一并移除，节点凭证立即失效。历史结果按保留策略清理。'))return
+ try{const r=await fetch('/admin/nodes/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Node:node})});if(!r.ok)throw Error();await openSources();refresh()}catch{asseterr.textContent='删除失败，请重试'}
+}
+async function openTargets(){try{await loadAssets();renderTargets();assets.showModal()}catch{alert('目标加载失败')}}
+function renderTargets(){
+ assettitle.textContent='探测目标';asseterr.textContent=''
+ assetbody.innerHTML='<button onclick="editTarget(-1)">新增目标</button><table class="tasktable"><tr><th>目标</th><th>协议</th><th>模式</th><th>操作</th></tr>'+catalog.map((t,i)=>'<tr><td>'+esc(t.Name)+'</td><td>'+esc(t.Kind)+'</td><td>'+(['pg','redis','mysql','clickhouse','mongodb'].includes(t.Kind)?(t.Mode==='readwrite'?'读写':'只读'):'—')+'</td><td><button onclick="editTarget('+i+')">编辑</button></td></tr>').join('')+'</table>'
+}
+const addressExamples={
+http:['https://api.example.com/health','填写完整 HTTP 或 HTTPS URL，含协议、端口（可选）和路径。'],
+tcp:['10.0.0.10:443','填写主机名或 IP 与端口。IPv6 使用 [2001:db8::1]:443。'],
+ping:['10.0.0.10','填写 IPv4 或 IPv6 地址，例如 2001:db8::1，不需要端口。'],
+pg:['postgres://monitor:password@10.0.0.10:5432/app?sslmode=require','填写用户名、密码、主机、端口及数据库名。凭证中的特殊字符需 URL 编码，例如 @ 写为 %40。'],
+mysql:['monitor:password@tcp(10.0.0.10:3306)/app?timeout=3s','使用 MySQL DSN，TLS 可添加 tls=true。'],
+mongodb:['mongodb://monitor:password@10.0.0.10:27017/app?authSource=admin&directConnection=true','必须指定数据库名。监控单个节点建议 directConnection=true，副本集连接串按驱动规则选择节点。支持 mongodb+srv://，凭证特殊字符需 URL 编码。'],
+clickhouse:['https://monitor:password@ch.example.com:8443/?database=default','使用 ClickHouse HTTP(S) 接口，默认 HTTP 端口 8123。凭证特殊字符需 URL 编码。'],
+redis:['redis://monitor:password@10.0.0.10:6379/0','填写 ACL 用户名、密码和数据库编号。无用户名可用 redis://:password@10.0.0.10:6379/0，TLS 使用 rediss://。']
+}
+function targetMode(){httpfields.hidden=targetform.elements.Kind.value!=='http';const example=addressExamples[targetform.elements.Kind.value];targetform.elements.Address.placeholder=example[0];addresshelp.innerHTML='<small>格式示例</small><code style="display:block;margin:8px 0;white-space:normal">'+esc(example[0])+'</code><small>'+esc(example[1])+'</small>';
+const db=['pg','redis','mysql','clickhouse','mongodb'].includes(targetform.elements.Kind.value);dbmode.hidden=dbhelp.hidden=!db;targetform.elements.Mode.disabled=!db;const pg=['pg','redis','mysql','clickhouse','mongodb'].includes(targetform.elements.Kind.value);pgexpected.hidden=!pg;targetform.elements.Expected.disabled=!pg}
+function httpVisibility(){
+ const content=hcheck.value!=='status',status=hcheck.value!=='content',body=['POST','PUT','PATCH','DELETE'].includes(hmethod.value)
+ hbody.closest('p').hidden=!body;hcontains.closest('p').hidden=!content;hstatuses.closest('p').hidden=!status
+}
+hmethod.onchange=hcheck.onchange=httpVisibility
+targetform.elements.Kind.onchange=()=>{targetMode();httpVisibility()}
+function editTarget(i){
+ targetIndex=i;const t=catalog[i]||{Name:'',Kind:'http',Address:'',Mode:'readonly'}
+ for(const k of ['Name','Kind','Address','Mode','Expected'])targetform.elements[k].value=t[k]??(k==='Mode'?'readonly':'')
+ const h=t.HTTP||{};hmethod.value=h.Method||'GET';hheaders.value=JSON.stringify(h.Headers||{},null,2);hbody.value=h.Body||'';hcheck.value=h.Check||'status';hstatuses.value=h.Statuses||'';hcontains.value=h.Contains||'';targetform.elements.Name.readOnly=i>=0;targeterr.textContent='';targetform.elements.Address.type='text';targetMode();httpVisibility();targetedit.showModal()
+}
+targetform.onsubmit=async e=>{
+ e.preventDefault();const t=Object.fromEntries(new FormData(targetform));if(!['pg','redis','mysql','clickhouse','mongodb'].includes(t.Kind))t.Mode='';if(!['pg','redis','mysql','clickhouse','mongodb'].includes(t.Kind))t.Expected='';if(t.Expected==='readonly'&&t.Mode==='readwrite'){targeterr.textContent='必须只读与读写探测冲突，请选择只读探测';return}
+ if(targetIndex<0&&catalog.some(x=>x.Name===t.Name)){targeterr.textContent='目标名称已存在';return}
+ if(t.Kind==='http'){
+ try{const headers=JSON.parse(hheaders.value||'{}');if(!headers||Array.isArray(headers)||typeof headers!=='object'||Object.values(headers).some(v=>typeof v!=='string'))throw Error();t.HTTP={Method:hmethod.value,Headers:headers,Body:hbody.value,Check:hcheck.value,Statuses:hstatuses.value,Contains:hcontains.value}}catch{targeterr.textContent='请求头需填写 JSON 对象，值必须是字符串';return}
+ if(t.HTTP.Check!=='status'&&(!t.HTTP.Contains||t.HTTP.Method==='HEAD')){targeterr.textContent='内容判断需填写匹配内容，且不能使用 HEAD';return}
+}
+ const next=catalog.slice();if(targetIndex<0)next.push(t);else next[targetIndex]=t
+ try{const r=await fetch('/admin/targets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)});if(!r.ok)throw Error(await r.text());catalog=next;targetedit.close();renderTargets();refresh()}catch(e){targeterr.textContent='保存失败：'+e.message}
+}
+
+
+
+let notificationChannels=[]
+const channelTypes={webhook:'Webhook',feishu:'飞书',dingtalk:'钉钉',wecom:'企业微信',telegram:'Telegram'}
+function renderChannels(){
+ channelrows.innerHTML=notificationChannels.map((c,i)=>'<fieldset style="margin:12px 0;padding:14px;border:1px solid #dfe6ef;border-radius:8px"><section><input placeholder="渠道名称" value="'+esc(c.Name||'')+'" oninput="notificationChannels['+i+'].Name=this.value"><select onchange="notificationChannels['+i+'].Type=this.value;renderChannels()">'+Object.entries(channelTypes).map(([k,v])=>'<option value="'+k+'" '+(k===c.Type?'selected':'')+'>'+v+'</option>').join('')+'</select><label><input type="checkbox" '+(c.Enabled?'checked':'')+' onchange="notificationChannels['+i+'].Enabled=this.checked">启用</label><button type="button" onclick="notificationChannels.splice('+i+',1);renderChannels()">移除</button></section>'+
+ (c.Type==='telegram'?['Token','ChatID']:['URL',...(['feishu','dingtalk'].includes(c.Type)?['Secret']:[])]).map(k=>'<p><label>'+({Token:'Bot Token',ChatID:'Chat ID',URL:'机器人 / Webhook 地址',Secret:'签名密钥（可选）'})[k]+' <input style="width:65%" autocomplete="off" type="'+(['Secret','Token'].includes(k)?'password':'text')+'" value="'+esc(c[k]||'')+'" oninput="notificationChannels['+i+'].'+k+'=this.value"></label></p>').join('')+'<button type="button" onclick="testNotification('+i+',this)">发送测试通知</button></fieldset>').join('')
+}
+async function testNotification(i,button){
+ button.disabled=true
+ try{const r=await fetch('/admin/alerts/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(notificationChannels[i])});if(!r.ok)throw Error(await r.text());alertfeedback.textContent='测试通知发送成功'}catch(e){alertfeedback.textContent='发送失败：'+e.message}finally{button.disabled=false}
+}
+
+let currentUser={}
+async function loadUsers(){
+ const r=await fetch('/admin/users');if(!r.ok)throw Error();const rows=await r.json()
+ userlist.innerHTML='<table class="tasktable"><tr><th>账号</th><th>权限</th><th></th></tr>'+rows.map(v=>'<tr><td>'+esc(v.Name)+'</td><td>'+(v.Role==='admin'?'管理员':'只读')+'</td><td>'+(v.Role==='readonly'?'<button data-user="'+esc(v.Name)+'" onclick="editAccount(\'reader\',this.dataset.user)">重置密码</button> <button data-user="'+esc(v.Name)+'" onclick="removeUser(this.dataset.user)">删除</button>':'<button onclick="editAccount(\'self\')">修改账号</button>')+'</td></tr>').join('')+'</table>'
+}
+async function signOut(){
+ const r=await fetch('/logout',{method:'POST'});if(r.ok)location.replace('/login');else alert('退出失败，请重试')
+}
+async function openUsers(){try{await loadUsers();userfeedback.textContent='';usersdialog.showModal()}catch{alert('账号加载失败')}}
+async function removeUser(name){if(!confirm('删除只读账号 '+name+'？'))return;const r=await fetch('/admin/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Name:name,Action:'delete'})});if(r.ok)loadUsers()}
+
+function editAccount(action,name=''){
+ useraction.value=action
+ accounttitle.textContent=action==='self'?'修改管理员账号':name?'重置只读账号密码':'新建只读账号'
+ accounthelp.textContent=action==='self'?'修改后需要使用新账号和密码重新登录。':'只读账号仅能查看监控结果，无法访问连接配置及密钥。'
+ username.value=action==='self'?currentUser.Name:name
+ username.readOnly=!!name
+ currentpasswordrow.hidden=action!=='self';currentpassword.required=action==='self'
+ currentpassword.value=userpassword.value=userconfirm.value=''
+ accountfeedback.textContent='';accounteditor.showModal()
+}
+userform.onsubmit=async e=>{
+ e.preventDefault()
+ if(userpassword.value!==userconfirm.value){accountfeedback.textContent='两次输入的新密码不一致';return}
+ saveaccount.disabled=true
+ try{const r=await fetch('/admin/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Name:username.value,Password:userpassword.value,CurrentPassword:currentpassword.value,Action:useraction.value})});if(!r.ok)throw Error(await r.text());const self=useraction.value==='self';currentpassword.value=userpassword.value=userconfirm.value='';accounteditor.close();userfeedback.textContent='账号已保存';if(self){location.reload()}else await loadUsers()}catch(e){accountfeedback.textContent='保存失败：'+e.message}finally{saveaccount.disabled=false}
+}
+fetch('/me').then(r=>r.json()).then(v=>{currentUser=v;if(v.Role==='readonly'){managementmenu.hidden=true;sync.insertAdjacentHTML('beforebegin','<span>只读账号</span>')}})
+async function openAlerts(){
+ try{const r=await fetch('/admin/alerts/settings');if(!r.ok)throw Error();const v=await r.json();notificationChannels=v.Channels||[];if(!notificationChannels.length&&v.Webhook)notificationChannels=[{Type:'webhook',URL:v.Webhook,Enabled:true}];renderChannels();for(const [k,val] of Object.entries(v)){const e=alertform.elements[k];if(!e)continue;if(e.type==='checkbox')e.checked=val;else e.value=val}alertfeedback.textContent='';await loadAlertRecords();alertdialog.showModal();clearTimeout(alertRecordsTimer);alertRecordsTimer=setTimeout(loadAlertRecords,5000)}catch{alert('告警配置加载失败')}
+}
+
+let alertRecordsTimer
+alertdialog.addEventListener('close',()=>clearTimeout(alertRecordsTimer))
+async function loadAlertRecords(){
+ clearTimeout(alertRecordsTimer)
+ const r=await fetch('/admin/alerts/records');if(!r.ok){alertrecords.textContent='记录加载失败，请刷新重试';return}
+ const rows=await r.json(),labels={sent:'发送成功',pending:'等待发送',failed:'发送失败',recorded:'仅站内记录',suppressed:'静默抑制'},colors={sent:'#078875',pending:'#b57c0d',failed:'#d84955',recorded:'#8192aa',suppressed:'#8192aa'}
+ alertrecords.innerHTML='<p style="padding:0 14px;font-size:12px">最近 200 条 · 每 5 秒自动刷新 · 成功表示接收接口已确认，不代表收件人已读。</p><table class="tasktable"><tr><th>创建时间</th><th>类型 / 渠道</th><th>内容</th><th>发送状态</th><th>尝试</th><th>最近发送</th><th>详情</th></tr>'+rows.map(v=>{
+ const status=v.Status==='pending'&&v.Attempts?'等待重试':labels[v.Status]||v.Status
+ const logs=v.History||[]
+ return '<tr><td>'+new Date(v.Time).toLocaleString()+'</td><td>'+esc(({probe:'探测异常',agent:'Agent 失联',recovery:'恢复',test:'测试通知'})[v.Kind]||v.Kind)+'<br><small>'+esc(v.Channel||'站内')+'</small></td><td style="white-space:normal;min-width:170px;max-width:280px">'+esc(v.Message)+'</td><td><span style="color:'+colors[v.Status]+';padding:4px 8px;background:'+colors[v.Status]+'12;border-radius:5px">'+status+'</span>'+(v.Status==='pending'?'<br><small>重试时间 '+new Date(v.NextTry).toLocaleTimeString()+'</small>':'')+'</td><td>'+v.Attempts+' / 5</td><td>'+(v.Attempts?new Date(v.LastAttempt).getFullYear()>2000?new Date(v.LastAttempt).toLocaleString():'历史记录未采集':'—')+'</td><td><details><summary>发送详情</summary><div style="min-width:200px;white-space:normal">'+(v.LastError?'<p style="color:#d84955">'+esc(v.LastError)+'</p>':'')+logs.map((h,i)=>'<p>第 '+(i+1)+' 次 · '+new Date(h.Time).toLocaleString()+' · '+(h.Success?'成功':'失败')+(h.Error?' · '+esc(h.Error):'')+'</p>').join('')+(!logs.length?'<p>暂无尝试明细</p>':'')+'</div></details></td></tr>'
+ }).join('')+'</table>'+(!rows.length?'<p style="padding:30px;text-align:center">暂无发送记录，可先发送测试通知。</p>':'')
+ if(alertdialog.open)alertRecordsTimer=setTimeout(loadAlertRecords,5000)
+}
+alertform.onsubmit=async e=>{
+ e.preventDefault();const v={}
+ for(const name of ['Enabled','Probe','Agent','Recovery'])v[name]=alertform.elements[name].checked
+ for(const name of ['Failures','Successes','OfflineSeconds','SecondMinutes','ThirdMinutes','MergeSeconds'])v[name]=alertform.elements[name].valueAsNumber
+ v.Webhook='';v.Channels=notificationChannels
+ try{const r=await fetch('/admin/alerts/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)});if(!r.ok)throw Error();alertfeedback.textContent='已保存，约 5 秒内生效'}catch{alertfeedback.textContent='保存失败'}
+}
+const viewNames=['服务拓扑','探测明细','异常事件','网络矩阵','状态时间线','历史查询']
+let activeView=0,past=[],historyError='',historyBusy=false
+viewsnav.innerHTML=viewNames.map((n,i)=>'<button onclick="changeView('+i+')" data-view="'+i+'">'+n+'</button>').join('')
+async function loadHistory(){
+ if(historyBusy)return;historyBusy=true
+ try{const r=await fetch('/history');if(!r.ok)throw Error();past=await r.json();historyError=''}catch{historyError='历史加载失败，请重试'}finally{historyBusy=false;if(activeView)drawViews()}
+}
+function changeView(i){
+ activeView=i;viewtitle.textContent=viewNames[i]
+ document.querySelector('.grid').hidden=!!i;realviews.hidden=!i
+ document.querySelectorAll('#viewsnav button').forEach((b,j)=>b.classList.toggle('active',i===j))
+ draw();if(i===2||i===4)loadHistory()
+}
+function routeDetail(i){selected=i;source.value='';filter.selectedIndex=0;
+changeView(0)}
+function drawViews(){if(activeView===5){if(!document.getElementById("historyqueryform"))mountHistorySearch();return}
+ const all=data.tasks,cur=source.value
+ source.innerHTML='<option value="">全部节点</option>'+[...new Set(all.map(x=>x.task.Node))].map(n=>'<option>'+esc(n)+'</option>').join('');source.value=cur
+ const ids=all.map((_,i)=>i).filter(i=>(!source.value||all[i].task.Node===source.value)&&(!filter.selectedIndex||status(all[i])))
+ const heading='<section class="viewbar"><strong>'+viewNames[activeView]+'</strong><small class="right">真实探测数据 · '+ids.length+' 条路径</small></section>'
+ let html=''
+ if(activeView===1){
+ html='<table class="tasktable"><tr><th>来源</th><th>目标</th><th>协议</th><th>状态</th><th>耗时</th><th>最近采样</th><th></th></tr>'+ids.map(i=>{const x=all[i],v=x.samples[0],s=status(x);return '<tr><td>'+esc(x.task.Node)+'</td><td>'+esc(x.task.Name)+'</td><td>'+esc(x.task.Kind)+'</td><td style="color:'+colors[s]+'">'+['正常','异常','无数据'][s]+'</td><td>'+(v?v.MS+' ms':'—')+'</td><td>'+(v?new Date(v.Ts).toLocaleString():'—')+'</td><td><button onclick="routeDetail('+i+')">详情</button></td></tr>'}).join('')+'</table>'
+ }else if(activeView===3){
+ const targets=[...new Set(ids.map(i=>all[i].task.Name))],nodes=[...new Set(ids.map(i=>all[i].task.Node))]
+ html='<table class="tasktable"><tr><th>来源 ↓ / 目标 →</th>'+targets.map(n=>'<th>'+esc(n)+'</th>').join('')+'</tr>'+nodes.map(n=>'<tr><th>'+esc(n)+'</th>'+targets.map(t=>{const i=ids.find(i=>all[i].task.Node===n&&all[i].task.Name===t);if(i===undefined)return '<td>未配置</td>';const x=all[i],s=status(x);return '<td><button style="color:'+colors[s]+'" onclick="routeDetail('+i+')">'+esc(x.task.Kind)+' · '+(s===0?x.samples[0].MS+' ms':['正常','异常','无数据'][s])+'</button></td>'}).join('')+'</tr>').join('')+'</table>'
+ }else{
+ html='<p class="historynote">'+(historyError||'历史来自保留期内每条路径最近 10000 次采样，最多展示最近 24 小时。')+' <button onclick="loadHistory()">刷新历史</button></p>'
+ const now=Date.parse(data.now),start=now-86400000
+ if(activeView===4){
+ html+='<div class="timeaxis"><span>24 小时前</span><span>12 小时前</span><span>现在</span></div>'
+ ids.forEach(i=>{const t=all[i].task,h=(past.find(x=>x.task.Node===t.Node&&x.task.Name===t.Name)?.samples||[]);html+='<div class="timelineitem"><p>'+esc(t.Node)+' → '+esc(t.Name)+'</p><div class="timecells">'+Array.from({length:96},(_,b)=>{const left=start+b*900000,right=left+900000,v=h.filter(v=>Date.parse(v.Ts)>=left&&Date.parse(v.Ts)<right),s=v.length?v.some(v=>!v.OK)?1:0:2;return '<button title="'+new Date(left).toLocaleString()+' · '+['正常','异常','无数据'][s]+'" style="background:'+colors[s]+'" onclick="routeDetail('+i+')"></button>'}).join('')+'</div></div>'})
+ }else{
+ let events=[]
+ ids.forEach(i=>{const t=all[i].task,h=(past.find(x=>x.task.Node===t.Node&&x.task.Name===t.Name)?.samples||[]).slice().reverse();let run=null
+ h.forEach(v=>{if(Date.parse(v.Ts)<start)return;if(!v.OK){if(!run)run={i,start:v.Ts,last:v.Ts,stage:v.Stage,count:0};run.last=v.Ts;run.count++}else if(run){run.end=v.Ts;events.push(run);run=null}});if(run)events.push(run)})
+ events.sort((a,b)=>Date.parse(b.start)-Date.parse(a.start))
+ html+='<table class="tasktable"><tr><th>路径</th><th>开始</th><th>恢复</th><th>失败次数</th><th>原因</th><th></th></tr>'+events.map(e=>'<tr><td>'+esc(all[e.i].task.Node)+' → '+esc(all[e.i].task.Name)+'</td><td>'+new Date(e.start).toLocaleString()+'</td><td>'+(e.end?new Date(e.end).toLocaleString():status(all[e.i])===2?'缺数，恢复未知':'未恢复')+'</td><td>'+e.count+'</td><td>'+esc(stageLabel(e.stage))+'</td><td><button onclick="routeDetail('+e.i+')">定位</button></td></tr>').join('')+'</table>'+(!events.length?'<p class="historynote">当前范围没有失败记录</p>':'')
+ }
+ }
+ realviews.innerHTML=heading+'<div class="viewcontent">'+html+'</div>'
+}
+changeView(0)
+document.querySelectorAll('dialog').forEach(d=>{
+ if(d.id==='targetedit')return
+ d.querySelectorAll('button').forEach(b=>{if(b.textContent==='关闭'||b.textContent==='取消')b.remove()})
+ const x=document.createElement('button');x.type='button';x.className='dialogclose';x.textContent='×';x.setAttribute('aria-label','关闭');x.onclick=()=>d.close();d.prepend(x)
+})
+refresh();setInterval(refresh,5000)
+
+
+let addressEntries=[]
+async function openServerAddresses(){
+ try{const r=await fetch('/admin/server-addresses');if(!r.ok)throw Error();addressEntries=await r.json();addressfeedback.textContent='';renderAddresses();serveraddressdialog.showModal()}catch{alert('地址加载失败')}
+}
+function renderAddresses(){
+ serveraddressrows.innerHTML=addressEntries.map((v,i)=>'<section style="margin:14px 0;flex-wrap:wrap"><input required placeholder="名称，例如 办公网" value="'+esc(v.Name)+'" oninput="addressEntries['+i+'].Name=this.value"><input required type="url" placeholder="https://probe.example.com" style="flex:1;min-width:220px" value="'+esc(v.URL)+'" oninput="addressEntries['+i+'].URL=this.value"><label><input type="radio" name="defaultAddress" '+(v.Default?'checked':'')+' onchange="addressEntries.forEach((x,j)=>x.Default=j==='+i+')"> 默认</label><button type="button" onclick="addressEntries.splice('+i+',1);if(addressEntries.length&&!addressEntries.some(x=>x.Default))addressEntries[0].Default=true;renderAddresses()">移除</button></section>').join('')
+}
+serveraddressform.onsubmit=async e=>{
+ e.preventDefault()
+ try{const r=await fetch('/admin/server-addresses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(addressEntries)});if(!r.ok)throw Error(await r.text());addressfeedback.textContent='已保存'}catch(e){addressfeedback.textContent=e.message}
+}
+function registrationAddressHint(){
+ let local=false;try{local=['127.0.0.1','localhost','[::1]'].includes(new URL(enrollserver.value).hostname)}catch{}
+ loopbackhint.textContent=local?'当前为回环地址，仅限 Agent 与服务端在同一台机器运行。远程节点请填写服务端 IP 或域名，并确认服务监听地址与端口可达。':'远程接入需确保服务端监听地址、网络路由和端口允许 Agent 访问。'
+}
+async function openRegistration(){
+ stopRegistrationWatch();enrollname.value='';installarea.hidden=true;regerror.textContent=''
+ try{const r=await fetch('/admin/server-addresses');if(!r.ok)throw Error();const entries=await r.json();enrollserver.innerHTML=entries.map(v=>'<option value="'+esc(v.URL)+'" '+(v.Default?'selected':'')+'>'+esc(v.Name)+' · '+esc(v.URL)+(v.Default?'（默认）':'')+'</option>').join('');if(!entries.length)enrollserver.innerHTML='<option value="">请先配置服务端地址</option>';registrationAddressHint();registration.showModal()}catch{asseterr.textContent='服务端地址加载失败'}
+}
+
+let registrationTimer=null,registrationVersion=0
+function stopRegistrationWatch(){registrationVersion++;clearTimeout(registrationTimer);registrationTimer=null}
+registration.addEventListener('close',stopRegistrationWatch)
+function watchRegistration(node,expires){
+ stopRegistrationWatch();const version=registrationVersion
+ async function poll(){
+  if(version!==registrationVersion||!registration.open)return
+  if(Date.now()>=Date.parse(expires)){regerror.textContent='注册码已过期，请重新生成';return}
+  try{
+   const r=await fetch('/admin/tasks');if(!r.ok)throw Error()
+   const v=await r.json()
+   if(version!==registrationVersion||!registration.open)return
+   if(v.nodes.includes(node)){
+    registration.close()
+    if(assets.open)assets.close()
+    await openSources()
+    asseterr.textContent='节点 '+node+' 注册成功'
+    asseterr.style.color='#078875'
+    return
+   }
+  }catch{if(version===registrationVersion)regerror.textContent='暂时无法查询注册状态，将自动重试'}
+  if(version===registrationVersion)registrationTimer=setTimeout(poll,2000)
+ }
+ registrationTimer=setTimeout(poll,1000)
+}
+let installs=[]
+async function newEnrollment(){stopRegistrationWatch();
+ const name=enrollname.value.trim(),server=enrollserver.value.replace(/\/$/,'')
+ if(!/^[a-zA-Z0-9_-]{1,64}$/.test(name)||!/^https?:\/\/[^\s'"]+$/.test(server)){regerror.textContent='节点名请使用字母、数字、下划线或短横线；填写有效 Server URL';return}
+ try{
+ const r=await fetch('/admin/enrollments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Node:name})});if(!r.ok)throw Error(await r.text());const v=await r.json()
+ const args='agent --server '+server+' --enroll '+v.Code+' --state /data/agent-identity.json'
+ const linux='ARCH=$(uname -m)\ncase "$ARCH" in x86_64) ARCH=amd64;; aarch64|arm64) ARCH=arm64;; *) echo "Unsupported architecture"; exit 1;; esac\ncurl -fL '+server+'/downloads/probepilot-linux-$ARCH -o probepilot\nchmod +x probepilot'
+ const build='mkdir -p probepilot-agent && cd probepilot-agent\n'+linux+'\ncat > Dockerfile <<\'EOF\'\nFROM debian:bookworm-slim\nRUN apt-get update && apt-get install -y --no-install-recommends ca-certificates iputils-ping && rm -rf /var/lib/apt/lists/*\nCOPY probepilot /usr/local/bin/probepilot\nWORKDIR /data\nENTRYPOINT ["probepilot"]\nEOF\ndocker build -t probepilot-agent:local .'
+ installs=[
+ ['Linux',linux+'\n./probepilot '+args.replace('/data/agent-identity.json','./agent-identity.json'),'手动运行；宿主机需要 curl 和 ping。'],
+ ['Windows',"$ErrorActionPreference='Stop'\nInvoke-WebRequest '"+server+"/downloads/probepilot-windows-amd64.exe' -OutFile probepilot.exe\n.\\probepilot.exe "+args.replace('/data/agent-identity.json','.\\agent-identity.json'),'PowerShell 运行，保持终端开启。'],
+ ['Docker',build+'\ndocker volume create '+name+'-identity\ndocker run -d --name '+name+' --restart unless-stopped --cap-add NET_RAW -v '+name+'-identity:/data probepilot-agent:local '+args,'在 Linux Docker 主机执行。每个节点独立身份卷。'],
+ ['Compose',build+'\ncat > compose.yaml <<\'EOF\'\nservices:\n  agent:\n    image: probepilot-agent:local\n    restart: unless-stopped\n    cap_add: [NET_RAW]\n    volumes: [identity:/data]\n    command: ['+args.split(' ').map(x=>JSON.stringify(x)).join(', ')+']\nvolumes:\n  identity: {}\nEOF\ndocker compose up -d','在 Linux Docker 主机执行，身份保存在 Compose 卷。'],
+ ['systemd',linux+'\nsudo install -m 0755 probepilot /usr/local/bin/probepilot\nsudo mkdir -p /var/lib/probepilot\nsudo tee /etc/systemd/system/probepilot-agent.service >/dev/null <<\'EOF\'\n[Unit]\nDescription=ProbePilot Agent\nAfter=network-online.target\nWants=network-online.target\n[Service]\nWorkingDirectory=/var/lib/probepilot\nExecStart=/usr/local/bin/probepilot '+args.replace('/data/agent-identity.json','/var/lib/probepilot/agent-identity.json')+'\nRestart=always\nRestartSec=5\nUMask=0077\n[Install]\nWantedBy=multi-user.target\nEOF\nsudo systemctl daemon-reload\nsudo systemctl enable --now probepilot-agent','直接安装为 systemd 服务，需要 sudo 权限。'],
+ ['Kubernetes','apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: '+name+'-identity\nspec:\n  accessModes: [ReadWriteOnce]\n  resources:\n    requests:\n      storage: 1Gi\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: '+name+'\nspec:\n  replicas: 1\n  strategy:\n    type: Recreate\n  selector:\n    matchLabels:\n      app: '+name+'\n  template:\n    metadata:\n      labels:\n        app: '+name+'\n    spec:\n      containers:\n        - name: agent\n          image: YOUR_REGISTRY/probepilot-agent:VERSION\n          args: ['+args.split(' ').map(x=>JSON.stringify(x)).join(', ')+']\n          securityContext:\n            capabilities:\n              add: [NET_RAW]\n          volumeMounts:\n            - name: identity\n              mountPath: /data\n      volumes:\n        - name: identity\n          persistentVolumeClaim:\n            claimName: '+name+'-identity','先用 Docker 页构建适配集群架构的镜像，推送仓库后替换 image。保存为 agent.yaml，执行 kubectl apply -f agent.yaml。需要默认 StorageClass，仅一个副本。']
+ ]
+ installtabs.innerHTML=installs.map((x,i)=>'<button onclick="installTab('+i+')">'+x[0]+'</button>').join('')
+ expireslabel.textContent='注册码有效至 '+new Date(v.Expires).toLocaleTimeString()+'，六种方式任选一种使用'
+ installarea.hidden=false;regerror.textContent='';installTab(0);watchRegistration(name,v.Expires)
+ }catch(e){regerror.textContent='生成失败：'+e.message}
+}
+function installTab(i){installcode.textContent=installs[i][1];installhint.textContent=installs[i][2];installtabs.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',i===j))}
+async function copyInstall(){try{await navigator.clipboard.writeText(installcode.textContent);regerror.textContent='已复制'}catch{regerror.textContent='复制失败，请手动选择代码复制'}}
+</script></html>
+

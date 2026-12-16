@@ -1,0 +1,22 @@
+{
+  "Console": {
+    "Kind": "tcp",
+    "Address": "127.0.0.1:8090"
+  },
+  "Loopback": {
+    "Kind": "ping",
+    "Address": "127.0.0.1"
+  },
+  "Health": {
+    "Kind": "http",
+    "Address": "http://127.0.0.1:8090/healthz"
+  },
+  "Database": {
+    "Kind": "pg",
+    "Address": "postgres://postgres@127.0.0.1:5432/probepilot"
+  },
+  "Cache": {
+    "Kind": "redis",
+    "Address": "redis://127.0.0.1:6379"
+  }
+}

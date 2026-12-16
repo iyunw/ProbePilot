@@ -1,0 +1,47 @@
+{
+  "Agents": {
+    "local": "CHANGE_ME"
+  },
+  "Tasks": [
+    {
+      "Node": "local",
+      "Name": "Console",
+      "Kind": "tcp",
+      "Every": 10,
+      "Timeout": 3,
+      "Address": "127.0.0.1:8090"
+    },
+    {
+      "Node": "local",
+      "Name": "Loopback",
+      "Kind": "ping",
+      "Every": 10,
+      "Timeout": 3,
+      "Address": "127.0.0.1"
+    },
+    {
+      "Node": "local",
+      "Name": "Health",
+      "Kind": "http",
+      "Every": 10,
+      "Timeout": 3,
+      "Address": "http://127.0.0.1:8090/healthz"
+    },
+    {
+      "Node": "local",
+      "Name": "Database",
+      "Kind": "pg",
+      "Every": 10,
+      "Timeout": 3,
+      "Address": "postgres://postgres@127.0.0.1:5432/probepilot"
+    },
+    {
+      "Node": "local",
+      "Name": "Cache",
+      "Kind": "redis",
+      "Every": 10,
+      "Timeout": 3,
+      "Address": "redis://127.0.0.1:6379"
+    }
+  ]
+}

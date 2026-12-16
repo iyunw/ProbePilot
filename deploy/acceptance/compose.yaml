@@ -1,0 +1,52 @@
+name: probepilot-acceptance
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: test-only-password
+    ports: ["127.0.0.1:15432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 30
+  redis:
+    image: redis:7
+    ports: ["127.0.0.1:16379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 30
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: test-only-password
+      MYSQL_DATABASE: probe
+      MYSQL_USER: monitor
+      MYSQL_PASSWORD: test-only-password
+    ports: ["127.0.0.1:13306:3306"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -ptest-only-password --silent"]
+      interval: 5s
+      retries: 60
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.3
+    environment:
+      CLICKHOUSE_DB: probe
+      CLICKHOUSE_USER: monitor
+      CLICKHOUSE_PASSWORD: test-only-password
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports: ["127.0.0.1:18123:8123"]
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --user monitor --password test-only-password --query 'SELECT 1'"]
+      interval: 5s
+      retries: 30
+  mongodb:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: monitor
+      MONGO_INITDB_ROOT_PASSWORD: test-only-password
+    ports: ["127.0.0.1:17017:27017"]
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet -u monitor -p test-only-password --authenticationDatabase admin --eval 'db.adminCommand({ping:1})'"]
+      interval: 5s
+      retries: 30

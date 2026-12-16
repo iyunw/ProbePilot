@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: probepilot
+      POSTGRES_USER: probepilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U probepilot -d probepilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  init:
+    image: busybox:1.37
+    user: "0"
+    volumes:
+      - config:/config
+    command:
+      - sh
+      - -c
+      - 'test -e /config/server.json || printf ''{"Agents":{},"Tasks":[],"Targets":[]}'' > /config/server.json; chown -R 65534:65534 /config; chmod 700 /config; chmod 600 /config/server.json'
+
+  server:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    working_dir: /config
+    environment:
+      LISTEN: "0.0.0.0:8090"
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: probepilot
+      PGUSER: probepilot
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PGSSLMODE: disable
+      DATABASE_URL: "host=postgres port=5432 dbname=probepilot user=probepilot sslmode=disable"
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+    ports:
+      - "${PROBEPILOT_BIND_IP:-127.0.0.1}:8090:8090"
+    volumes:
+      - config:/config
+      - ./releases:/usr/local/bin/releases:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+
+volumes:
+  database:
+  config:
