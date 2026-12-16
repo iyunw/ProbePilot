@@ -64,6 +64,8 @@ docker compose up -d --build
 
 Windows 构建、纯二进制、Docker、systemd、Kubernetes 及六种 Agent 安装方式见 [完整部署指南](docs/deployment.md)。当前不提供预先发布的官方镜像或虚构的二进制下载链接。
 
+已部署用户请参考 [更新步骤](docs/operations.md#更新已有部署)，更新前先备份数据库与配置。
+
 ## 怎么工作
 
 ~~~mermaid

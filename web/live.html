@@ -144,9 +144,19 @@ function topology(ids){
  const y=(n,len)=>60+(n+.5)*(height-100)/len
  let svg='<svg viewBox="0 0 900 '+height+'" role="img" aria-label="实时探测拓扑"><text x="130" y="30" fill="#71839a">探测节点</text><text x="650" y="30" fill="#71839a">业务服务</text>'
  colors.forEach((c,i)=>svg+='<defs><marker id="arr'+i+'" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" refX="9" refY="6" orient="auto"><path d="M2 2L9 6L2 10" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>')
+ const labelBoxes=[]
+ function placeLabel(sy,ty){
+ const point=t=>({x:300*(1-t)**3+3*410*(1-t)**2*t+3*490*(1-t)*t*t+600*t**3,y:sy+(ty-sy)*(3*t*t-2*t*t*t)})
+ const free=p=>p.x-62>=320&&p.x+62<=580&&p.y>=45&&p.y<=height-25&&!labelBoxes.some(b=>Math.abs(b.x-p.x)<134&&Math.abs(b.y-p.y)<36)
+ let p
+ for(const t of [.5,.36,.64,.43,.57,.29,.71]){const candidate=point(t);if(free(candidate)){p=candidate;break}}
+ const anchor=point(.5)
+ if(!p){for(let offset=36;offset<height;offset+=36){for(const sign of [1,-1]){const candidate={x:450,y:anchor.y+sign*offset};if(free(candidate)){p=candidate;break}}if(p)break}}
+ p=p||anchor;labelBoxes.push(p);return {...p,anchor}
+ }
  ids.forEach((i,n)=>{
- const t=data.tasks[i].task,st=status(data.tasks[i]),c=colors[st],sy=y(sources.indexOf(t.Node),sources.length),ty=y(targets.indexOf(t.Name),targets.length),mid=(sy+ty)/2, x=385+(n%3-1)*28
- svg+='<g class="edge" data-source="'+esc(t.Node)+'" data-target="'+esc(t.Name)+'" onmouseenter="hoverRoute(this)" onmouseleave="clearRouteHover()" onfocus="hoverRoute(this)" onblur="clearRouteHover()" tabindex="0" role="button" aria-label="'+esc(t.Node+' → '+t.Name)+'" onclick="selected='+i+';draw()" onkeydown="if(event.keyCode===13){selected='+i+';draw()}"><path d="M300 '+sy+' C390 '+sy+' 450 '+ty+' 600 '+ty+'" fill="none" stroke="transparent" stroke-width="20"/><path d="M300 '+sy+' C390 '+sy+' 450 '+ty+' 600 '+ty+'" fill="none" stroke="'+c+'" stroke-width="'+(selected===i?3:2)+'" marker-end="url(#arr'+st+')" '+(st===1?'stroke-dasharray="9 6"':'')+'/><rect x="'+(x-62)+'" y="'+(mid-14)+'" width="124" height="28" rx="14" fill="'+(selected===i?c:'white')+'" stroke="'+c+'"/><text x="'+x+'" y="'+(mid+5)+'" text-anchor="middle" font-size="12" fill="'+(selected===i?'white':c)+'">'+esc(t.Kind.toUpperCase())+' · '+(st===2?'无数据':st?'失败':data.tasks[i].samples[0].MS+' ms')+'</text></g>'
+ const t=data.tasks[i].task,st=status(data.tasks[i]),c=colors[st],sy=y(sources.indexOf(t.Node),sources.length),ty=y(targets.indexOf(t.Name),targets.length),label=placeLabel(sy,ty),mid=label.y,x=label.x
+ svg+='<g class="edge" data-source="'+esc(t.Node)+'" data-target="'+esc(t.Name)+'" onmouseenter="hoverRoute(this)" onmouseleave="clearRouteHover()" onfocus="hoverRoute(this)" onblur="clearRouteHover()" tabindex="0" role="button" aria-label="'+esc(t.Node+' → '+t.Name)+'" onclick="selected='+i+';draw()" onkeydown="if(event.keyCode===13){selected='+i+';draw()}"><path d="M300 '+sy+' C410 '+sy+' 490 '+ty+' 600 '+ty+'" fill="none" stroke="transparent" stroke-width="20"/><path d="M300 '+sy+' C410 '+sy+' 490 '+ty+' 600 '+ty+'" fill="none" stroke="'+c+'" stroke-width="'+(selected===i?3:2)+'" marker-end="url(#arr'+st+')" '+(st===1?'stroke-dasharray="9 6"':'')+'/>'+(Math.abs(mid-label.anchor.y)>1?'<path class="labelguide" d="M'+label.anchor.x+' '+label.anchor.y+'L'+x+' '+mid+'" stroke="'+c+'" stroke-width="1" opacity=".45" fill="none"/>':'')+'<rect class="routelabel" x="'+(x-62)+'" y="'+(mid-14)+'" width="124" height="28" rx="14" fill="'+(selected===i?c:'white')+'" stroke="'+c+'"/><text x="'+x+'" y="'+(mid+5)+'" text-anchor="middle" font-size="12" fill="'+(selected===i?'white':c)+'">'+esc(t.Kind.toUpperCase())+' · '+(st===2?'无数据':st?'失败':data.tasks[i].samples[0].MS+' ms')+'</text></g>'
  })
 
 

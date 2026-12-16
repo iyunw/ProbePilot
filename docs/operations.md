@@ -24,9 +24,56 @@ docker compose up -d server
 
 发布包是可重建产物，重新放入 deploy/releases 即可。恢复后用实际节点验证，不应只检查页面可打开。
 
-## 更新
+## 更新已有部署
 
-更新前备份，保留旧程序 / 镜像。启动包含建表和 ALTER，并非所有旧程序都兼容新结构。不要假定回退镜像能回退数据库。面板 Agent 升级校验 SHA-256，无健康回滚；容器节点通过镜像发布更新。
+### Docker Compose
+
+以下从已有源码仓库根目录开始。更新会短暂停止中心，已升级的 Agent 可缓存结果并在恢复后补传。先完成备份，再拉取代码。
+
+~~~bash
+cd deploy
+mkdir -p backups
+stamp=$(date +%Y%m%d-%H%M%S)
+
+# PG 保持运行，暂时停止中心，保证配置与数据库备份一致
+docker compose stop server
+docker compose exec -T postgres pg_dump -U probepilot -d probepilot -Fc > "backups/database-$stamp.dump"
+docker compose run --rm --no-deps --entrypoint cat server /config/server.json > "backups/server-$stamp.json"
+docker compose start server
+
+cd ..
+git status --short
+git pull --ff-only origin main
+cd deploy
+docker compose up -d --build server
+docker compose ps
+docker compose logs --tail=100 server
+~~~
+
+确认两个备份文件存在且命令成功后再更新。如 git pull 提示本地改动，先保留自己的修改再处理，不使用强制重置。浏览器更新后 Ctrl+F5 强制刷新。
+
+普通界面更新只需重建 Server，不必更新 Agent。需要新版探测或可靠性能力时，先在源码根目录运行 sh scripts/build-release.sh（需 Go），重建 deploy/releases，随后在面板来源管理中升级直接运行的 Agent。容器 Agent 更新镜像并重建，身份卷保留。
+
+升级保留原 .env 和数据卷。旧 .env 的配置不会因示例变更自动更新，例如对外监听需将 PROBEPILOT_BIND_IP 改为 0.0.0.0。正常更新不要运行 docker compose down -v，也不要删除 config 或 database 卷。
+
+### 二进制或 systemd
+
+1. 备份 PostgreSQL、server.json、环境文件，保存旧二进制。
+2. 拉取代码，在仓库根目录 go build -buildvcs=false -o probepilot .。
+3. 停止 Server。systemd 使用 sudo systemctl stop probepilot-server，手动进程使用原启动方式停止。
+4. 用新二进制替换原程序，保留工作目录、环境变量及 releases。
+5. systemd 使用 sudo systemctl start probepilot-server，并检查 sudo journalctl -u probepilot-server -n 100。手动部署按原环境重新启动。
+6. 验证登录、节点联系、最新采样和历史查询，浏览器强制刷新。
+
+Windows 替换可执行文件前必须先停止占用它的进程，不覆盖配置和 Agent 身份文件。
+
+### Kubernetes
+
+先完成数据库与配置 PVC 备份，构建并推送新的不可变镜像标签，修改 Deployment 镜像后执行 kubectl apply -f deploy/k8s/server.yaml，检查 kubectl -n probepilot rollout status deployment/probepilot 及 Pod 日志。保持单副本和 Recreate 策略，保留 Secret 与 PVC。实机验证状态见验收文档。
+
+### 回退说明
+
+启动包含数据库建表和 ALTER。回退程序不等于回退数据库，数据库变更后不能承诺旧版本兼容。必要时按“备份恢复”章节恢复到独立环境验证，再安排切换。面板 Agent 升级尚无自动健康回滚。
 
 ## 常见问题
 

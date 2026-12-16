@@ -28,3 +28,5 @@ docs/*.png
 *.local.env
 server.env
 *-identity.json
+
+deploy/backups/
