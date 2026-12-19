@@ -54,7 +54,7 @@ func TestConfigurationMigration(t *testing.T) {
 		t.Fatal("restart without file", e)
 	}
 	old := cfg
-	db.Exec("drop table application_config")
+	db.Exec("alter table application_config add constraint reject_write check(false) not valid")
 	r := httptest.NewRequest("POST", "/admin/drafts", strings.NewReader("[]"))
 	r.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()

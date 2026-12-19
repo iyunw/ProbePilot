@@ -90,6 +90,14 @@ func reliableAgent() {
 			state.mu.Unlock()
 			atomicJSON(filepath.Join(root, "counters.json"), ack)
 			post(id.Server+"/agent/ack", id.Node, id.Token, ack)
+			if snap.Discovery {
+				services, err := localListeners()
+				message := ""
+				if err != nil {
+					message = "listener enumeration failed"
+				}
+				post(id.Server+"/agent/discovery", id.Node, id.Token, map[string]any{"Services": services, "Error": message})
+			}
 			time.Sleep(15 * time.Second)
 		}
 	}()

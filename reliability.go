@@ -12,9 +12,10 @@ import (
 const reliabilitySchema = "alter table samples add column if not exists exec_id text not null default '';alter table samples add column if not exists revision text not null default '';create unique index if not exists sample_execution on samples(node,exec_id) where exec_id<>'';create index if not exists sample_history on samples(ts desc,id desc);create table if not exists agent_execution(node text primary key,revision text,ack_at timestamptz,running int,queued int,dropped bigint,skipped bigint);create table if not exists maintenance(id bigserial primary key,node text not null default '',target text not null default '',starts timestamptz not null,ends timestamptz not null,reason text not null default '',check(ends>starts));"
 
 type Snapshot struct {
-	Tasks    []Task
-	Revision string
-	Expires  time.Time
+	Discovery bool
+	Tasks     []Task
+	Revision  string
+	Expires   time.Time
 }
 
 func desiredSnapshot(node string) Snapshot {
@@ -25,7 +26,7 @@ func desiredSnapshot(node string) Snapshot {
 	sort.Slice(ts, func(i, j int) bool { return ts[i].Name < ts[j].Name })
 	b, _ := json.Marshal(ts)
 	h := sha256.Sum256(b)
-	return Snapshot{ts, hex.EncodeToString(h[:]), time.Now().Add(time.Hour)}
+	return Snapshot{Tasks: ts, Revision: hex.EncodeToString(h[:]), Expires: time.Now().Add(time.Hour), Discovery: discoveryEnabled(node)}
 }
 func taskSync(w http.ResponseWriter, r *http.Request) {
 	node := r.Header.Get("Node")
